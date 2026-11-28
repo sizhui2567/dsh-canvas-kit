@@ -1,0 +1,15 @@
+node_modules/
+dist/
+data/
+*.log
+*.bak
+*.tmp
+tmp*
+.DS_Store
+.env
+.env.*
+
+# 本机路径 / 密钥，永远不进库
+**/local-roots.json
+**/*credential*.json
+**/settings.json

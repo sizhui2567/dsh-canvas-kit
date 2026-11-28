@@ -1,0 +1,41 @@
+{
+  "name": "@local/dsh-imgcanvas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "生图画布：把即梦网页端 0 积分通道 + yunfei 中转做成 DSH 里的无限画布，并把项目资料沉淀成角色卡与技能",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "app/*.html",
+    "app/*.js",
+    "app/*.css",
+    "server/*.mjs",
+    "server/gen/*.mjs",
+    "tools/*.mjs",
+    "tests/*.mjs",
+    "CONTRACT.md",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "title": "Image Canvas",
+    "description": "An infinite canvas for prompts, character cards and generation nodes, powered by the Jimeng web free channel and the yunfei relay."
+  },
+  "title": "Image Canvas",
+  "desc": "Canvas · cards · skills · dual-channel generation",
+  "tab": {
+    "canvas": "Canvas",
+    "cards": "Cards",
+    "skills": "Skills",
+    "assets": "Assets"
+  },
+  "action": {
+    "newProject": "New canvas",
+    "generate": "Generate",
+    "expand": "Expand prompt",
+    "export": "Export SKILL.md",
+    "distill": "Distill",
+    "fit": "Fit view",
+    "reset": "Reset"
+  }
+}

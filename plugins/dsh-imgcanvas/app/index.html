@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生图画布 · 全屏</title>
+<!--
+  资源用绝对路径：Host 把 app/ 挂在 /imgcanvas/app 下，
+  带不带结尾斜杠（/imgcanvas/app 或 /imgcanvas/app/）都能正确加载。
+-->
+<link rel="stylesheet" href="/imgcanvas/app/app.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot">画</span>
+      <span class="brand-name">生图画布</span>
+    </div>
+
+    <div class="tb-group">
+      <select id="projectSelect" class="tb-select" title="切换画布"></select>
+      <button id="btnNew" class="btn" title="新建画布">＋ 新建</button>
+    </div>
+
+    <div class="tb-group" id="channelLights">
+      <span class="light" id="lightJimeng" data-state="unknown"><i></i>即梦</span>
+      <span class="light" id="lightYunfei" data-state="unknown"><i></i>yunfei</span>
+    </div>
+
+    <div class="tb-spacer"></div>
+
+    <span id="saveState" class="save-state" data-state="saved">已保存</span>
+
+    <div class="tb-group">
+      <button id="btnDrawer" class="btn btn-icon" title="素材 / 角色卡 / 技能 / 库（B）">◧</button>
+      <button id="btnFit" class="btn" title="适配视图（F）">适配视图</button>
+      <button id="btnZoomOut" class="btn btn-icon" title="缩小">−</button>
+      <span id="zoomLabel" class="zoom-label">100%</span>
+      <button id="btnZoomIn" class="btn btn-icon" title="放大">＋</button>
+      <button id="btnReset" class="btn btn-icon" title="复位（0）">⟲</button>
+      <button id="btnInspector" class="btn btn-icon" title="检查器（I）">▤</button>
+    </div>
+  </header>
+
+  <!-- ================= 主体 ================= -->
+  <div class="stage">
+
+    <!-- 左抽屉 -->
+    <aside class="drawer" id="drawer">
+      <div class="drawer-head">
+        <div class="tabs" id="drawerTabs">
+          <button class="tab" data-tab="assets">素材</button>
+          <button class="tab" data-tab="cards">角色卡</button>
+          <button class="tab" data-tab="skills">技能</button>
+          <button class="tab" data-tab="libs">库</button>
+        </div>
+        <button class="btn btn-icon" id="btnDrawerClose" title="收起抽屉">×</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+
+    <!-- 无限画布 -->
+    <main class="viewport" id="viewport" tabindex="0">
+      <div class="world" id="world">
+        <svg class="edges" id="edges" xmlns="http://www.w3.org/2000/svg" width="30000" height="30000">
+          <g id="edgeLayer" transform="translate(15000,15000)"></g>
+        </svg>
+        <div class="nodes" id="nodesLayer"></div>
+      </div>
+
+      <div class="marquee" id="marquee" hidden></div>
+      <div class="node-menu" id="nodeMenu" hidden></div>
+      <div class="toast" id="toast" hidden></div>
+
+      <div class="error-bar" id="errorBar" hidden>
+        <span class="error-text" id="errorText"></span>
+        <button class="btn" id="btnRetry">重试</button>
+        <button class="btn btn-icon" id="btnErrorClose" title="关闭">×</button>
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden></div>
+
+      <div class="hint" id="hint">
+        滚轮缩放 · 拖空白平移 · 双击空白建节点 · 拖标题移动 · Shift+拖框选 · Delete 删除 · Ctrl+S 保存 · F 适配 · 0 复位
+      </div>
+    </main>
+
+    <!-- 右检查器 -->
+    <aside class="inspector" id="inspector">
+      <div class="inspector-head">
+        <span class="inspector-title">检查器</span>
+        <button class="btn btn-icon" id="btnInspectorClose" title="收起检查器">×</button>
+      </div>
+      <div class="inspector-body" id="inspectorBody"></div>
+    </aside>
+
+  </div>
+</div>
+
+<noscript>
+  <p style="padding:24px;color:#e8ecf3;font-family:sans-serif">这个页面需要启用 JavaScript。</p>
+</noscript>
+
+<script type="module">
+  import { mount } from '/imgcanvas/app/app.js'
+  // 挂到 window 上方便排查（也是冒烟测试的抓手）
+  window.__imgcanvas = mount()
+</script>
+</body>
+</html>

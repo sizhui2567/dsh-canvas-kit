@@ -1,0 +1,114 @@
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 var(--sans);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--text);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1.5px}
+a:hover{color:var(--primary)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+.app{height:100vh;display:grid;grid-template-columns:216px 1fr}
+
+/* sidebar：米白纸面 + 右侧深蓝分界 */
+.sidebar{background:var(--bg);border-right:2px solid var(--line);display:flex;flex-direction:column;padding:44px 12px 16px;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 22px}
+.brandmark{width:32px;height:32px;background:var(--primary);color:var(--primary-ink);border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:var(--pop)}
+.brand strong{font-size:15px;display:block;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.navlabel{font-size:11px;color:var(--muted);padding:10px 12px 6px;font-weight:600;letter-spacing:.04em}
+.nav a{height:38px;padding:0 14px;display:flex;align-items:center;gap:10px;color:var(--text);border:2px solid transparent;border-radius:999px;margin:3px 0;font-size:12px;font-weight:600;transition:background .12s,border-color .12s}
+.nav a:hover{border-color:var(--line)}
+.nav a.active{background:var(--primary);color:var(--primary-ink);border-color:var(--line);box-shadow:var(--pop)}
+.count{margin-left:auto;font:600 11px var(--mono);background:var(--surface);color:var(--text);padding:1px 7px;border:1.5px solid var(--line);border-radius:999px}
+.nav a.active .count{background:var(--surface)}
+.sidefoot{margin-top:auto;padding:16px 8px 0;border-top:2px solid var(--line)}
+.source{display:flex;align-items:center;gap:7px;font-size:12px;margin:10px 0;color:var(--muted)}
+.source b{font-weight:700;color:var(--text)}
+.source span:last-child{margin-left:auto;font:11px var(--mono);color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--teal);border:1.5px solid var(--line);flex-shrink:0}
+.dot.idle{background:#CFC4B2}
+.dot.warn{background:var(--warn)}
+.dot.bad{background:var(--danger)}
+
+/* main */
+.main{min-width:0;display:flex;flex-direction:column;height:100vh}
+.topbar{height:58px;flex-shrink:0;display:flex;align-items:center;padding:0 160px 0 24px;gap:16px;background:var(--surface);border-bottom:2px solid var(--line)}
+.topbar h1{font-size:16px;margin:0;white-space:nowrap;font-weight:800;letter-spacing:-.02em}
+.crumb{font-size:12px;color:var(--muted)}
+.crumb b{color:var(--text);font-weight:700}
+.search{height:34px;max-width:360px;flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:0 12px;color:var(--muted)}
+.search input{border:0;outline:0;background:transparent;min-width:0;width:100%;font-size:12px;height:30px}
+.search:focus-within{box-shadow:var(--pop)}
+.spacer{margin-left:auto}
+.sync{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--teal);white-space:nowrap;font-weight:600}
+.mono{font-family:var(--mono)}
+
+/* buttons：胶囊 + 描边 + 实心偏移 */
+.btn{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;min-height:32px;transition:transform .1s,box-shadow .1s}
+.btn:hover{box-shadow:var(--pop)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.primary{background:var(--primary);border-color:var(--line);color:var(--primary-ink)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);box-shadow:none}
+.btn.ghost:hover{background:var(--surface);border-color:var(--line);color:var(--text)}
+.btn.sm{min-height:28px;padding:4px 11px;font-size:11px}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.iconbtn{width:32px;height:32px;min-height:32px;padding:0;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);color:var(--text);border-radius:999px}
+.iconbtn:hover{box-shadow:var(--pop)}
+
+/* generic */
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.eyebrow{font-size:11px;color:var(--muted);letter-spacing:.06em;font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1.5px solid var(--line);border-radius:999px;font-size:11px;font-weight:600;color:var(--text);background:var(--surface)}
+.tag.ok{color:var(--teal);background:var(--teal-soft)}
+.tag.warn{color:var(--warn);background:var(--warn-soft)}
+.tag.blue{color:var(--text);background:var(--primary-soft)}
+.tag.bad{color:var(--danger);background:var(--danger-soft)}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--pop)}
+.panelhd{padding:13px 16px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:10px}
+.panelhd h2{font-size:14px;margin:0;font-weight:800;letter-spacing:-.02em}
+.panelbd{padding:16px}
+.hint{font-size:11px;color:var(--muted);line-height:1.6}
+.divider{height:1px;background:#E4D8C4;margin:16px 0}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:12px}
+.kbd{font:600 11px var(--mono);border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--text);background:var(--surface)}
+
+/* switch */
+.switch{position:relative;width:40px;height:24px;border-radius:999px;background:#EFE3D0;border:2px solid var(--line);padding:0;flex-shrink:0;transition:background .15s}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--line);transition:transform .15s,background .15s}
+.switch.on{background:var(--primary)}
+.switch.on:after{transform:translateX(16px);background:var(--surface)}
+
+/* table */
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th{font-size:11px;font-weight:700;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:2px solid var(--line);white-space:nowrap;background:transparent;letter-spacing:.03em}
+.table td{padding:10px 12px;border-bottom:1px solid #E9DDC9;vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr{cursor:pointer}
+.table tbody tr:hover{background:#FFF4EA}
+.table tbody tr.sel{background:var(--primary-soft)}
+.table tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
+.tmain{font-weight:600;font-size:13px;margin-bottom:2px}
+.tsub{font-size:11px;color:var(--muted)}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(27,42,74,.42);display:none;place-items:center;z-index:50;padding:24px}
+.overlay.open{display:grid}
+.modal{width:540px;max-width:100%;max-height:90vh;overflow:auto;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius-lg);box-shadow:6px 6px 0 var(--line);padding:24px}
+.modal h2{margin:0 0 4px;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.modal .lead{color:var(--muted);font-size:12px;margin:0 0 18px;line-height:1.6}
+.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:8px 12px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{box-shadow:var(--pop)}
+.notice{padding:11px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:var(--primary-soft);color:var(--text);font-size:12px;line-height:1.6}
+.notice.warn{background:var(--warn-soft);color:#6B4612}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+@media(max-width:1050px){
+  .app{grid-template-columns:64px 1fr}
+  .brand strong,.brand small,.navlabel,.nav a span,.nav a .count,.sidefoot{display:none}
+  .brand{padding:0 4px 22px;justify-content:center}
+  .nav a{justify-content:center;padding:0}
+}

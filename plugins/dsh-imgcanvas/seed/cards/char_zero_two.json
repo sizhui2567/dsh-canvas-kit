@@ -1,0 +1,45 @@
+{
+  "kind": "character",
+  "template": "A",
+  "styleAnchors": [],
+  "refs": [],
+  "promptText": "",
+  "negative": [
+    "现代便服",
+    "运动鞋",
+    "日常 T 恤",
+    "牛仔裤",
+    "校服",
+    "更换角色服装"
+  ],
+  "id": "char_zero_two",
+  "name": "零二",
+  "series": "DARLING in the FRANXX",
+  "identity": "代号 002，与叫龙血脉混合的驾驶员，野性直率、执着于「搭档」",
+  "face": "白皙肤色，绿色瞳孔，眼型上挑带野性，常舔唇、笑容张扬",
+  "hair": "及腰粉红色长发，直发，发尾微散，头顶一对红色小角",
+  "makeup": "粉色眼影，红唇，眉形利落",
+  "outfit": {
+    "head": "红色小角、白色发箍（驾驶员制服）、红色发带",
+    "top": "红色紧身驾驶服上衣（FRANXX 制服），高领，胸前白色线条与黑色拼接，肩部徽章",
+    "bottom": "同色紧身连体短裤 / 长裤，白色侧线条，腰间黑色束带",
+    "shoes": "红色 / 白色长靴，黑色鞋底",
+    "accessories": "白色手套、红色驾驶服、叫龙角、巨型机甲「Strelizia」背景"
+  },
+  "palette": [
+    "粉红 #E86A8E",
+    "红 #C02A3E",
+    "白 #F2EDF0",
+    "黑 #1C1A20"
+  ],
+  "signature": "粉色长发 + 红色小角、红色驾驶服、绿瞳、舔唇",
+  "tags": [
+    "cos",
+    "FRANXX",
+    "驾驶员"
+  ],
+  "createdAt": 1794761325786,
+  "updatedAt": 1794761308786,
+  "source": "manual",
+  "uses": 0
+}

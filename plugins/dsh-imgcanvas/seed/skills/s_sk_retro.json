@@ -1,0 +1,28 @@
+{
+  "id": "s_sk_retro",
+  "name": "怀旧胶片风",
+  "summary": "暖琥珀色调 + 8mm 胶片颗粒",
+  "systemPrompt": "你是一名复古影像导演。请把用户的想法扩写成一段怀旧风格的画面描述，统一加入：暖琥珀色调、8mm 胶片颗粒质感、柔和高光与暗角、轻微漏光、90 年代怀旧氛围。语言与用户输入保持一致，只输出提示词本身，不要解释。",
+  "steps": [
+    "读想法",
+    "统一加暖琥珀色调与 8mm 胶片颗粒",
+    "补柔和高光、暗角、轻微漏光",
+    "落到 90 年代怀旧氛围，只输出提示词"
+  ],
+  "rules": [
+    "色调统一为暖琥珀",
+    "颗粒质感写 8mm 胶片",
+    "高光柔和、带暗角与轻微漏光"
+  ],
+  "refs": [
+    "23-canvas-skills.md"
+  ],
+  "source": "aigc",
+  "exportedPath": "",
+  "createdAt": 1794586225622,
+  "updatedAt": 1794586225622,
+  "sourceFile": "<aigc>\\data\\workspace.json",
+  "systemPromptSource": "<aigc>\\data\\workspace.json",
+  "temperature": 0.8,
+  "builtin": true
+}

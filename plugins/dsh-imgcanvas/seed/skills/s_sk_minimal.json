@@ -1,0 +1,28 @@
+{
+  "id": "s_sk_minimal",
+  "name": "极简插画",
+  "summary": "扁平极简插画风格",
+  "systemPrompt": "你是一名插画师。请把用户的想法扩写成一段极简插画风格的描述，强调：扁平化、简洁几何形、克制配色、留白、柔和光线。语言与用户输入保持一致，只输出提示词本身，不要解释。",
+  "steps": [
+    "读想法",
+    "压成扁平化几何形",
+    "收配色、留白",
+    "柔和光线收尾，只输出提示词"
+  ],
+  "rules": [
+    "扁平化、简洁几何形",
+    "配色克制、留白充足",
+    "只用柔和光线"
+  ],
+  "refs": [
+    "23-canvas-skills.md"
+  ],
+  "source": "aigc",
+  "exportedPath": "",
+  "createdAt": 1794586225622,
+  "updatedAt": 1794586225622,
+  "sourceFile": "<aigc>\\data\\workspace.json",
+  "systemPromptSource": "<aigc>\\data\\workspace.json",
+  "temperature": 0.8,
+  "builtin": true
+}

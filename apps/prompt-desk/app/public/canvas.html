@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>画布 · Prompt Desk</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+.topbar{padding-right:24px}
+.pill{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border:2px solid var(--line);border-radius:999px;background:var(--surface);font-size:12px;font-weight:700;white-space:nowrap}
+.pill .dot{width:8px;height:8px;background:var(--teal)}
+.pill small{font:12px var(--mono);color:var(--muted);font-weight:400}
+.pill.off{border-color:var(--danger);color:var(--danger)}
+.pill.off .dot{background:var(--danger)}
+.pill.busy .dot{background:var(--warn)}
+.selwrap{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;background:var(--surface);height:32px;padding:0 6px 0 12px}
+.selwrap svg{width:15px;height:15px;color:var(--muted)}
+.selwrap select{border:0;background:transparent;outline:none;font-size:12px;font-weight:700;max-width:230px;height:28px;padding-right:4px}
+.selwrap:focus-within{box-shadow:var(--pop)}
+
+.board{position:relative;flex:1;min-height:0;background:#F6EFE2;overflow:hidden}
+.board iframe{display:block;width:100%;height:100%;border:0;background:#F6EFE2}
+.board iframe[hidden]{display:none}
+.frameload{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:var(--bg);color:var(--muted);font-size:12px}
+.frameload[hidden]{display:none}
+.frameload .inner{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border:2px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:var(--pop)}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--primary-soft);border-top-color:var(--primary);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* hidden 属性要压得住 display:flex/inline-flex */
+.btn[hidden],a.btn[hidden],.pill[hidden]{display:none}
+
+.off{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);padding:40px 24px;overflow:auto}
+.off[hidden]{display:none}
+.offcard{width:560px;max-width:100%;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--pop-lg);padding:26px 26px 22px}
+.offcard h2{margin:6px 0 6px;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.offcard p{margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.75}
+.offcard .field{margin-bottom:12px}
+.offactions{display:flex;gap:8px;margin-top:16px}
+.offlist{display:flex;flex-direction:column;gap:7px;margin:0 0 14px;padding:0;list-style:none}
+.offlist[hidden],.offcard p[hidden]{display:none}
+
+/* 侧栏脚注：画布名可能很长，别折行 */
+.sidefoot .source{align-items:flex-start}
+.sidefoot .source b{white-space:nowrap}
+.sidefoot .source span:last-child{font-size:12px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.offlist li{display:flex;gap:9px;font-size:12px;line-height:1.7;color:var(--text)}
+.offlist i{flex-shrink:0;width:18px;height:18px;border-radius:50%;background:var(--primary-soft);border:1.5px solid var(--line);display:grid;place-items:center;font:700 10px var(--mono);font-style:normal;margin-top:1px}
+.offlist code{font:11px var(--mono);background:#FFF4EA;border:1px solid #EFDCC6;border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body data-screen="canvas">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">P</div><div><strong>Prompt Desk</strong><small>个人提示词工作台</small></div></div>
+    <nav class="nav">
+      <div class="navlabel">采集与创作</div>
+      <a href="home.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM4 7l8 6 8-6"/></svg><span>监控收件箱</span><b class="count">18</b></a>
+      <a href="accounts.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>账号监控</span></a>
+      <a href="library.html"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>提示词库</span></a>
+      <a class="active" href="canvas.html"><svg viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 15h6v4H4z"/><path d="M14 17h6"/></svg><span>画布</span></a>
+      <a href="trials.html"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><span>试验记录</span></a>
+      <a href="health.html"><svg viewBox="0 0 24 24"><path d="M4 13h4l2-5 3 9 2-4h5"/></svg><span>数据体检</span></a>
+      <div class="navlabel">连接</div>
+      <a href="sources.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><span>外接源</span></a>
+      <div class="navlabel">系统</div>
+      <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>设置</span></a>
+    </nav>
+    <div class="sidefoot">
+      <div class="source"><i class="dot"></i><b>画布服务</b><span id="footVer">探测中</span></div>
+      <div class="source"><i class="dot" id="footDot"></i><b>当前画布</b><span id="footProj">—</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>画布</h1>
+      <div class="pill busy" id="conn"><i class="dot"></i><b id="connText">正在连接…</b><small id="connVer"></small></div>
+      <div class="spacer"></div>
+      <div class="selwrap">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <select id="projSel" aria-label="选择画布"></select>
+      </div>
+      <button class="btn ghost" id="newCanvas" title="在主画布里新建一张画布"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建画布</button>
+      <button class="btn ghost" id="reloadBtn"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 5.6M20 5v6h-6"/></svg>刷新</button>
+      <a class="btn ghost" id="openTab" target="_blank" rel="noreferrer">新窗口 ↗</a>
+    </header>
+
+    <div class="board" id="board">
+      <iframe id="frame" title="生图画布" referrerpolicy="no-referrer"></iframe>
+      <div class="frameload" id="frameLoad"><div class="inner"><i class="spin"></i><span>正在打开画布…</span></div></div>
+      <div class="off" id="offline" hidden>
+        <div class="offcard">
+          <div class="eyebrow">CANVAS BRIDGE</div>
+          <h2 id="offTitle">还没连上画布服务</h2>
+          <p id="offText">这块画布是 DSH 的 <b>dsh-imgcanvas</b> 插件里的「主画布」——就是那张无限大的生图画布。把 DSH 开着，这里就能直接用；推过去的提示词会变成画布里的一张张图片卡片，点开能看提示词。</p>
+          <ul class="offlist" id="offSteps">
+            <li><i>1</i><span>在 DSH 里打开 web 界面（默认就是 <code>http://127.0.0.1:50104</code>）</span></li>
+            <li><i>2</i><span>确认插件在跑：打开 <a href="http://127.0.0.1:50104/imgcanvas/api/health" target="_blank" rel="noreferrer">/imgcanvas/api/health</a> 能看到一坨 JSON</span></li>
+            <li><i>3</i><span>如果 DSH 换了端口，把下面的地址改掉再试</span></li>
+          </ul>
+          <div class="field"><label>画布服务地址</label><input id="baseInput" placeholder="http://127.0.0.1:50104"></div>
+          <div class="offactions">
+            <button class="btn primary" id="retryBtn">保存并重试</button>
+            <a class="btn" id="dshLink" target="_blank" rel="noreferrer">在 DSH 里打开 ↗</a>
+          </div>
+          <p class="hint" id="offErr" style="margin-top:14px"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-capsule" content="black">
+<title>外接源 · Prompt Desk</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+.content{flex:1;min-height:0;overflow:auto;padding:20px 24px 30px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.head h2{font-size:20px;margin:6px 0 4px}
+.head p{margin:0;color:var(--muted);font-size:12px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.cardhd{padding:14px 15px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.cardhd h3{margin:0;font-size:13px}
+.cardhd .tag{margin-left:auto}
+.cardbd{padding:13px 15px;flex:1;display:flex;flex-direction:column}
+.desc{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 12px;min-height:38px}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.kv:last-of-type{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-weight:500}
+.cardfoot{margin-top:auto;padding:11px 15px;border-top:1px solid var(--line);display:flex;gap:6px}
+.cardfoot .btn{flex:1;justify-content:center}
+.mode{display:flex;gap:4px;margin:10px 0 0}
+.mode span{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.mode span.on{background:var(--teal-soft);color:var(--teal);border-color:#E4D8C4}
+.srcurl{display:block;margin-top:10px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--primary-soft);color:var(--text);font:11px/1.5 var(--mono);word-break:break-all;text-decoration:none}
+.srcurl:hover{text-decoration:underline}
+.policy{font-size:11px;line-height:1.65;color:var(--muted);margin:10px 0 0;padding:8px 9px;background:var(--bg);border-radius:6px}
+.policy.rule{color:var(--muted);background:transparent;padding:4px 0 0;font-family:var(--mono);font-size:11px;margin-top:2px}
+.bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+.log td{font-size:12px}
+.log .t{font:11px var(--mono);color:var(--muted);white-space:nowrap}
+.rulelist{list-style:none;margin:0;padding:0}
+.rulelist li{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px;line-height:1.5}
+.rulelist li:last-child{border-bottom:0}
+.rulelist i{width:16px;height:16px;border-radius:50%;background:var(--primary-soft);color:var(--text);font:11px var(--mono);display:grid;place-items:center;flex-shrink:0;margin-top:2px;font-style:normal}
+</style>
+</head>
+<body data-screen="sources">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">P</div><div><strong>Prompt Desk</strong><small>个人提示词工作台</small></div></div>
+    <nav class="nav">
+      <div class="navlabel">采集与创作</div>
+      <a href="home.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM4 7l8 6 8-6"/></svg><span>监控收件箱</span><b class="count">18</b></a>
+      <a href="accounts.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>账号监控</span></a>
+      <a href="library.html"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>提示词库</span></a>
+      <a href="canvas.html"><svg viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 15h6v4H4z"/><path d="M14 17h6"/></svg><span>画布</span></a>
+      <a href="trials.html"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><span>试验记录</span></a>
+      <a href="health.html"><svg viewBox="0 0 24 24"><path d="M4 13h4l2-5 3 9 2-4h5"/></svg><span>数据体检</span></a>
+      <div class="navlabel">连接</div>
+      <a class="active" href="sources.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><span>外接源</span></a>
+      <div class="navlabel">系统</div>
+      <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>设置</span></a>
+    </nav>
+    <div class="sidefoot">
+      <div class="source"><i class="dot"></i><b>X 监控</b><span>12 账号</span></div>
+      <div class="source"><i class="dot"></i><b>Promptsref</b><span>本地</span></div>
+      <div class="source"><i class="dot warn"></i><b>WebToMind</b><span>需登录</span></div>
+      <div class="source"><i class="dot idle"></i><b>YOOAI</b><span>待适配</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>外接源</h1>
+      <div class="spacer"></div>
+      <span class="hint">按需打开 · 不后台常驻 · 不自动同步</span>
+    </header>
+
+    <div class="content">
+      <div class="head">
+        <div>
+          <div class="eyebrow">SOURCE ADAPTERS</div>
+          <h2>三个站，三种接入方式</h2>
+          <p>三个站只作为书签留在这里。点卡片里的地址自己打开，不做后台常驻、不自动同步；想补数据就手动跑一次脚本。</p>
+        </div>
+        <div class="hint">最近一次采集<br><b class="mono" id="lastSyncAll">—</b></div>
+      </div>
+
+      <div class="cards" id="cards">
+        <section class="card">
+          <div class="cardhd"><i class="dot"></i><h3>Promptsref</h3><span class="tag ok">运行正常</span></div>
+          <div class="cardbd">
+            <p class="desc">GPT Image 提示词库。正文服务端渲染，公开可读；优先用本地缓存，增量同步新案例。</p>
+            <div class="kv"><span>本地条目</span><b class="mono">918</b></div>
+            <div class="kv"><span>含完整正文</span><b class="mono">902</b></div>
+            <div class="kv"><span>最近同步</span><b>今天 09:40</b></div>
+            <div class="kv"><span>同步频率</span><b>每天 08:00</b></div>
+            <div class="mode"><span class="on">本地缓存</span><span class="on">公开抓取</span><span>登录态</span></div>
+          </div>
+          <div class="cardfoot"><button class="btn sm">立即同步</button><a class="btn sm" href="https://promptsref.com/zh/library/gpt-image" target="_blank" rel="noreferrer">打开原站 ↗</a></div>
+        </section>
+
+        <section class="card">
+          <div class="cardhd"><i class="dot idle"></i><h3>YOOAI</h3><span class="tag">待适配</span></div>
+          <div class="cardbd">
+            <p class="desc">AI 图片提示词目录，约 5.9K 条。公开页面可浏览；分页、标签和正文结构待验证后接入。</p>
+            <div class="kv"><span>已发现目录</span><b class="mono">5.9K</b></div>
+            <div class="kv"><span>已入库</span><b class="mono">0</b></div>
+            <div class="kv"><span>最近检查</span><b>今天 09:12</b></div>
+            <div class="kv"><span>同步频率</span><b>手动</b></div>
+            <div class="mode"><span class="on">公开抓取</span><span>本地缓存</span><span>登录态</span></div>
+          </div>
+          <div class="cardfoot"><button class="btn sm">开始适配</button><a class="btn sm" href="https://yooai.site/zh-hans/image" target="_blank" rel="noreferrer">打开原站 ↗</a></div>
+        </section>
+
+        <section class="card">
+          <div class="cardhd"><i class="dot warn"></i><h3>WebToMind</h3><span class="tag warn">需登录</span></div>
+          <div class="cardbd">
+            <p class="desc">案例提示词在登录墙后。只保存预览片段与槽位结构；需要你打开自己的浏览器登录后，才读取当前页正文。</p>
+            <div class="kv"><span>已存槽位结构</span><b class="mono">1 套</b></div>
+            <div class="kv"><span>完整正文</span><b class="mono">0</b></div>
+            <div class="kv"><span>最近尝试</span><b>11-15 22:31</b></div>
+            <div class="kv"><span>登录态</span><b>未连接</b></div>
+            <div class="mode"><span class="on">登录态读取</span><span>仅预览</span></div>
+          </div>
+          <div class="cardfoot"><button class="btn sm">连接登录</button><a class="btn sm" href="https://webtomind.com/zh-CN/prompts" target="_blank" rel="noreferrer">打开原站 ↗</a></div>
+        </section>
+      </div>
+
+      <div class="bottom">
+        <section class="panel">
+          <div class="panelhd"><h2>最近同步</h2><span class="tag">设计示例数据</span></div>
+          <table class="table log">
+            <thead><tr><th>时间</th><th>源</th><th>结果</th><th>入库</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </section>
+
+        <section class="panel">
+          <div class="panelhd"><h2>统一入库规则</h2></div>
+          <div class="panelbd">
+            <ul class="rulelist">
+              <li><i>1</i><span>原文优先：抓到什么存什么，摘要和翻译单独字段，不覆盖原文。</span></li>
+              <li><i>2</i><span>来源链：站名、URL、作者、抓取时间、抓取方式（正文 / 回复 / Alt / 预览）全部保留。</span></li>
+              <li><i>3</i><span>去重：同源按条目 id，跨源按「正文指纹 + 标题」合并，保留最早来源。</span></li>
+              <li><i>4</i><span>缺正文就标「仅目录」，不自动补写；登录墙内容只存预览和链接。</span></li>
+              <li><i>5</i><span>任何同步都可停、可回滚；删除只删本地副本，不动原站。</span></li>
+            </ul>
+            <div class="notice">外接源只读。工作台不会替你登录、发帖或绕过付费墙。</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="srcModal">
+  <div class="modal">
+    <h2>接入新源</h2>
+    <p class="lead">支持公开页面、需要登录态的页面，或手动导入保存的 HTML / 文本。接入后先做结构预览，不直接批量抓。</p>
+    <div class="field"><label>源名称</label><input placeholder="例如：某个提示词站"></div>
+    <div class="field"><label>地址</label><input placeholder="https://example.com/prompts"></div>
+    <div class="grid2">
+      <div class="field"><label>接入方式</label><select><option>公开抓取</option><option>登录态读取</option><option>手动导入</option></select></div>
+      <div class="field"><label>同步频率</label><select><option>手动</option><option>每天</option><option>每周</option></select></div>
+    </div>
+    <div class="field"><label>备注</label><textarea rows="2" placeholder="正文在哪个位置、是否需要分页……"></textarea></div>
+    <div class="notice">先保存 1 条样例并确认字段，再加入同步队列。</div>
+    <div class="modalfoot"><button class="btn" data-close>取消</button><button class="btn primary" data-close>保存并预览</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-capsule" content="black">
+<title>提示词库 · Prompt Desk</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+.content{flex:1;min-height:0;height:calc(100vh - 56px);display:grid;grid-template-columns:minmax(0,1fr) 372px;overflow:hidden}
+.left{min-width:0;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden}
+.filterspace{padding:16px 20px 10px;flex-shrink:0;border-bottom:1px solid var(--line)}
+.filterspace h2{font-size:20px;margin:4px 0 2px}
+.filterspace p{margin:0 0 12px;font-size:12px;color:var(--muted)}
+.chiprow{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:11px;padding:3px 8px;border-radius:999px;min-height:24px}
+.chip.on{background:var(--primary-soft);border-color:#FFCBB5;color:var(--text);font-weight:500}
+.chip .n{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:3px}
+.chip.on .n{color:var(--text)}
+.listwrap{overflow:auto;flex:1;min-height:0}
+.table .tag{white-space:nowrap}
+.table td:first-child{width:34px}
+.fav{width:26px;height:26px;border:0;background:transparent;color:var(--muted);padding:0;display:grid;place-items:center;border-radius:4px}
+.fav.on{color:var(--warn)}
+.fav:hover{background:var(--bg)}
+.detail{background:var(--surface);overflow:auto;padding:18px 18px 24px}
+.detail h2{font-size:18px;line-height:1.4;margin:10px 0 4px}
+.dmeta{font-size:11px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.promptbox{background:#FFFDF7;border:1px solid var(--line);border-radius:var(--radius);padding:12px;font:12px/1.75 var(--mono);color:#2A3A5C;max-height:250px;overflow:auto;white-space:pre-wrap}
+.section{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.section h3{font-size:12px;margin:0 0 8px;color:var(--muted);font-weight:500}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.fieldbox{padding:7px 9px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#FFFDF7}
+.fieldbox small{display:block;color:var(--muted);font-size:11px}
+.fieldbox b{font-size:12px;font-weight:500}
+.actions{display:flex;gap:6px;margin-top:14px}
+.actions .btn{flex:1;justify-content:center}
+.origin{font-size:12px;color:var(--muted);line-height:1.75}
+.vshots{display:flex;gap:6px;flex-wrap:wrap}
+.vshots a{display:block;width:52px;height:68px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#FFF6EC}
+.vshots img{width:100%;height:100%;object-fit:cover;display:block}
+.statmini{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:10px}
+.statmini b{display:block;font:600 15px var(--mono);color:var(--text)}
+
+.table{table-layout:fixed}
+.table td:first-child,.table th:first-child{width:34px;padding-right:0}
+.table th:nth-child(2),.table td:nth-child(2){width:38px;padding-left:2px}
+.table th:nth-child(4),.table td:nth-child(4){width:98px}
+.table th:nth-child(5),.table td:nth-child(5){width:98px}
+.table th:nth-child(6),.table td:nth-child(6){width:48px}
+.table th:nth-child(7),.table td:nth-child(7){width:78px}
+.pick{width:24px;height:24px;margin:0;appearance:none;border:1.5px solid #D7C9B4;border-radius:7px;background:var(--surface);position:relative;cursor:pointer;flex-shrink:0}
+.pick:checked{background:var(--primary);border-color:var(--text)}
+.pick:checked::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
+.table tr.picked{background:#FFF4EA}
+.bulkbar{display:flex;align-items:center;gap:8px;padding:9px 16px;border-top:1px solid #FFCBB5;background:#FFE3D8;flex-shrink:0}
+.bulkbar b{font-size:12px;color:var(--text);margin-right:2px}
+.bulkbar .spacer{margin-left:auto}
+.menuwrap{position:relative}
+.menu{position:absolute;bottom:40px;left:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-lg);padding:5px;min-width:132px;z-index:40}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:6px;font-size:12px;color:var(--text);min-height:32px}
+.menu button:hover{background:var(--primary-soft);color:var(--text)}
+.pane.edit{padding:2px 0}
+.editfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.edit .field{margin-bottom:12px}
+.edit .field label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}
+.edit textarea{font-family:var(--mono);font-size:12px;line-height:1.6;resize:vertical}
+.fmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.fmt label{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;cursor:pointer;display:flex;gap:9px;align-items:flex-start}
+.fmt label:has(input:checked){border-color:var(--text);background:var(--primary-soft)}
+.fmt input{margin-top:2px;accent-color:var(--text);width:16px;height:16px}
+.fmt b{display:block;font-size:12px;font-weight:500}
+.fmt small{display:block;font-size:11px;color:var(--muted);line-height:1.5;margin-top:1px}
+.radiorow{display:flex;gap:16px;font-size:12px;color:var(--text);align-items:center}
+.radiorow label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.radiorow input{accent-color:var(--text);width:16px;height:16px}
+</style>
+</head>
+<body data-screen="library">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">P</div><div><strong>Prompt Desk</strong><small>个人提示词工作台</small></div></div>
+    <nav class="nav">
+      <div class="navlabel">采集与创作</div>
+      <a href="home.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM4 7l8 6 8-6"/></svg><span>监控收件箱</span><b class="count">18</b></a>
+      <a href="accounts.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>账号监控</span></a>
+      <a class="active" href="library.html"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>提示词库</span></a>
+      <a href="canvas.html"><svg viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 15h6v4H4z"/><path d="M14 17h6"/></svg><span>画布</span></a>
+      <a href="trials.html"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><span>试验记录</span></a>
+      <a href="health.html"><svg viewBox="0 0 24 24"><path d="M4 13h4l2-5 3 9 2-4h5"/></svg><span>数据体检</span></a>
+      <div class="navlabel">连接</div>
+      <a href="sources.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><span>外接源</span></a>
+      <div class="navlabel">系统</div>
+      <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>设置</span></a>
+    </nav>
+    <div class="sidefoot">
+      <div class="source"><i class="dot"></i><b>X 监控</b><span>12 账号</span></div>
+      <div class="source"><i class="dot"></i><b>Promptsref</b><span>本地</span></div>
+      <div class="source"><i class="dot warn"></i><b>WebToMind</b><span>需登录</span></div>
+      <div class="source"><i class="dot idle"></i><b>YOOAI</b><span>待适配</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>提示词库</h1>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="q" placeholder="搜索标题、正文、槽位或作者">
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="expBtn"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 11l4 4 4-4M4 19h16"/></svg>导出</button>
+      <button class="btn" id="importBtn"><svg viewBox="0 0 24 24"><path d="M12 4v10M8 8l4-4 4 4M4 18h16"/></svg>导入</button>
+      <button class="btn primary" id="newBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建提示词</button>
+    </header>
+
+    <div class="content">
+      <section class="left">
+        <div class="filterspace">
+          <div class="eyebrow">LIBRARY</div>
+          <h2>1341 条提示词</h2>
+          <p>X 账号 423 条 · Promptsref 902 条 · 手动与导入 16 条</p>
+          <div class="chiprow" id="useChips">
+            <button class="chip on" data-u="all">全部用途<span class="n">1341</span></button>
+            <button class="chip" data-u="抓拍写实">抓拍写实<span class="n">206</span></button>
+            <button class="chip" data-u="影棚画报">影棚画报<span class="n">42</span></button>
+            <button class="chip" data-u="二次元 COS">二次元 COS<span class="n">83</span></button>
+            <button class="chip" data-u="机制实验">机制实验<span class="n">51</span></button>
+            <button class="chip" data-u="国风古装">国风古装<span class="n">41</span></button>
+          </div>
+          <div class="chiprow">
+            <button class="chip on" data-s="all">全部来源</button>
+            <button class="chip" data-s="X">X</button>
+            <button class="chip" data-s="Promptsref">Promptsref</button>
+            <button class="chip" data-s="YOOAI">YOOAI</button>
+            <button class="chip" data-s="手动">手动</button>
+            <button class="chip">仅已收藏 24</button>
+          </div>
+        </div>
+        <div class="listwrap">
+          <table class="table">
+            <thead><tr><th></th><th></th><th>提示词</th><th>来源</th><th>用途</th><th>槽位</th><th>状态</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="empty" style="display:none">没有匹配的提示词</div>
+        </div>
+        <div class="bulkbar" id="bulkbar" style="display:none">
+          <b>已选 <span id="selCount">0</span> 条</b>
+          <button class="btn sm" data-bulk="fav">收藏</button>
+          <button class="btn sm" id="bulkCanvas"><svg viewBox="0 0 24 24"><path d="M4 12h11M11 6l6 6-6 6M20 5v14"/></svg>发送到画布</button>
+          <div class="menuwrap">
+            <button class="btn sm" id="useBtn">改用途</button>
+            <div class="menu" id="useMenu" style="display:none">
+              <button data-use="抓拍写实">抓拍写实</button>
+              <button data-use="影棚画报">影棚画报</button>
+              <button data-use="二次元 COS">二次元 COS</button>
+              <button data-use="机制实验">机制实验</button>
+              <button data-use="国风古装">国风古装</button>
+            </div>
+          </div>
+          <button class="btn sm" id="bulkExport">导出为…</button>
+          <button class="btn sm danger" data-bulk="delete">删除</button>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" id="bulkClear">取消选择</button>
+        </div>
+      </section>
+
+      <aside class="detail">
+        <div class="pane view" id="dView">
+        <div class="eyebrow"><span>提示词详情</span><button class="btn ghost sm" id="editBtn">编辑</button></div>
+        <h2 id="dTitle">玄关雨夜 · CCD 直闪人像</h2>
+        <div class="dmeta" id="dMeta"></div>
+        <div class="promptbox" id="dPrompt"></div>
+        <div class="section">
+          <h3>槽位</h3>
+          <div class="fields" id="dSlots"></div>
+        </div>
+        <div class="section">
+          <h3>来源</h3>
+          <div class="origin" id="dOrigin"></div>
+        </div>
+        <div class="section" id="dVerified" style="display:none">
+          <h3>已验证版本</h3>
+          <div class="vshots" id="vshots"></div>
+        </div>
+        <div class="section">
+          <div class="statmini">
+            <div><b>3</b>试验次数</div>
+            <div><b>1</b>已收藏版本</div>
+            <div><b>11-16</b>最后使用</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="tryBtn"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>去试验</button>
+          <button class="btn" id="dSend"><svg viewBox="0 0 24 24"><path d="M4 12h11M11 6l6 6-6 6M20 5v14"/></svg>发到画布</button>
+        </div>
+        <div class="actions" style="margin-top:6px">
+          <button class="btn" id="copyBtn">复制</button>
+          <button class="btn" id="favBtn">收藏</button>
+          <button class="btn danger" id="delBtn">删除</button>
+        </div>
+        </div>
+
+        <div class="pane edit" id="dEdit" style="display:none">
+          <div class="eyebrow"><span>编辑提示词</span><button class="btn ghost sm" data-editclose>关闭</button></div>
+          <div class="field"><label>标题</label><input id="eTitle"></div>
+          <div class="field"><label>正文</label><textarea id="ePrompt" rows="7"></textarea></div>
+          <div class="field"><label>用途</label><select id="eUse">
+            <option>抓拍写实</option><option>影棚画报</option><option>二次元 COS</option><option>机制实验</option><option>国风古装</option>
+          </select></div>
+          <div class="field"><label>标签（逗号分隔）</label><input id="eTags"></div>
+          <div class="field"><label>槽位（每行 名称｜值）</label><textarea id="eSlots" rows="3"></textarea></div>
+          <div class="editfoot">
+            <button class="btn" data-editclose>取消</button>
+            <button class="btn primary" id="editSave">保存</button>
+          </div>
+          <p class="hint">保存会记一条版本，旧内容留在版本记录里。</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="newModal">
+  <div class="modal">
+    <h2>新建提示词</h2>
+    <p class="lead">手动写一条，或粘贴从别处拿到的原文。槽位用 {花括号} 标出来，试跑时可以替换。</p>
+    <div class="field"><label>标题</label><input placeholder="例如：雨夜便利店 · 手机直闪"></div>
+    <div class="grid2">
+      <div class="field"><label>用途</label><select><option>抓拍写实</option><option>影棚画报</option><option>二次元 COS</option><option>机制实验</option><option>国风古装</option></select></div>
+      <div class="field"><label>来源</label><select><option>手动</option><option>X</option><option>Promptsref</option><option>YOOAI</option><option>WebToMind</option></select></div>
+    </div>
+    <div class="field"><label>提示词原文</label><textarea rows="5" placeholder="{角色}真实 cos，{场景}，ccd 直闪，9:16……"></textarea></div>
+    <div class="modalfoot"><button class="btn" data-close>取消</button><button class="btn primary" data-close>保存</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="exportModal">
+  <div class="modal" style="width:520px">
+    <h2>导出 <span id="expCount">0</span> 条</h2>
+    <p class="lead">只导文字与槽位，不含配图。</p>
+    <div class="fmt">
+      <label><input type="radio" name="fmt" value="md" checked><span><b>Markdown</b><small>标题 + 正文 + 槽位</small></span></label>
+      <label><input type="radio" name="fmt" value="txt"><span><b>纯提示词</b><small>每段一条，直接粘贴</small></span></label>
+      <label><input type="radio" name="fmt" value="json"><span><b>JSON</b><small>完整字段，可再导入</small></span></label>
+      <label><input type="radio" name="fmt" value="csv"><span><b>CSV</b><small>表格，方便筛选</small></span></label>
+    </div>
+    <div class="field">
+      <label>范围</label>
+      <div class="radiorow">
+        <label><input type="radio" name="scope" value="sel" checked>选中的 <b id="expSel">0</b> 条</label>
+        <label><input type="radio" name="scope" value="all">当前筛选的全部</label>
+      </div>
+    </div>
+    <div class="modalfoot"><button class="btn" data-expclose>取消</button><button class="btn primary" id="expGo">导出</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

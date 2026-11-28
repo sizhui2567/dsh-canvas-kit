@@ -1,0 +1,4 @@
+# 生图画布（dsh-imgcanvas）的装配层：插入 Host 插件行；客户端入口由 package.json 的 dsh.client 声明。
+- insert:
+    - id: dsh-imgcanvas
+      name: '@local/dsh-imgcanvas'

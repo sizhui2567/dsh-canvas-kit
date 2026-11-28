@@ -1,0 +1,17 @@
+# 运行时数据（本机抓回来的提示词、截图、配置、cookie）——不进库
+app/data/
+
+# 早期设计稿：已被 app/public/* 取代，留本机做参考，不发布
+/drafts/
+/v2/
+/*.html
+/*.css
+
+# 杂项
+node_modules/
+*.log
+*.bak
+*.tmp
+tmp*
+.DS_Store
+.env

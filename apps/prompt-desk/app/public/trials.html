@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-capsule" content="black">
+<title>试验记录 · Prompt Desk</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+.content{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 392px}
+.left{min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.head{padding:16px 20px 10px;border-bottom:1px solid var(--line);flex-shrink:0}
+.head h2{font-size:18px;margin:4px 0 2px}
+.head p{margin:0;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px}
+.stat b{font:600 16px var(--mono)}
+.stat span{display:block;font-size:11px;color:var(--muted)}
+.listwrap{overflow:auto;flex:1}
+.trial{display:grid;grid-template-columns:36px 1fr auto;gap:11px;align-items:center;padding:13px 20px;border-bottom:1px solid var(--line);cursor:pointer}
+.trial:hover{background:#FFF4EA}
+.trial.sel{background:var(--primary-soft);box-shadow:inset 3px 0 0 var(--primary)}
+.thumb{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font:11px var(--mono);color:#fff;background:#3A4A6A}
+.thumb.a{background:linear-gradient(135deg,#30465f,#6d7f95)}
+.thumb.b{background:linear-gradient(135deg,#2f5a4e,#8fae9d)}
+.thumb.c{background:linear-gradient(135deg,#5b4a6e,#a793bd)}
+.thumb.d{background:linear-gradient(135deg,#6d4b3a,#c09a7c)}
+.trial h3{font-size:13px;margin:0 0 3px;font-weight:600}
+.trial p{margin:0;font-size:11px;color:var(--muted);display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.prog{height:4px;background:#F1E4CE;border-radius:2px;margin-top:6px;overflow:hidden;width:180px;max-width:100%}
+.prog i{display:block;height:100%;background:var(--primary);border-radius:2px}
+.trial.done .prog i{background:var(--teal)}
+.trial.fail .prog i{background:var(--danger)}
+.right{background:var(--surface);overflow:auto;padding:18px}
+.preview{height:210px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(135deg,#1f2a37 0%,#38485c 45%,#8a7157 100%);position:relative;overflow:hidden;margin:12px 0 14px}
+.preview:before{content:"";position:absolute;left:58%;top:-10%;width:1px;height:120%;background:rgba(255,255,255,.5);box-shadow:0 0 40px 18px rgba(255,255,255,.12)}
+.preview span{position:absolute;left:12px;bottom:10px;font-size:11px;color:#e8e2d8;background:rgba(0,0,0,.35);padding:2px 7px;border-radius:4px}
+.preview.fail{background:repeating-linear-gradient(45deg,#FFF6EC,#FFF6EC 8px,#F1E4CE 8px,#F1E4CE 16px);border-style:dashed}
+.preview.fail span{color:var(--muted);background:var(--surface)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 14px}
+.shots:has(> .shot:only-child){grid-template-columns:1fr}
+.shot{display:block;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg);aspect-ratio:9/16}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shotcell{display:flex;flex-direction:column;gap:5px}
+.shotops{display:flex;gap:5px}
+.shotops .chip{flex:1;justify-content:center;min-height:28px;font-size:11px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 10px;cursor:pointer;transition:background .15s,border-color .15s}
+.shotops .chip:hover{border-color:#D7C9B4;color:var(--text)}
+.shotops .chip.on{background:var(--primary-soft);border-color:#D3C9F8;color:var(--text);font-weight:500}
+.rowmeta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.meta{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px}
+.meta small{display:block;color:var(--muted);font-size:11px}
+.meta b{font-size:12px;font-weight:500}
+.diff{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:12px}
+.diffhd{padding:8px 11px;background:#FFFDF7;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.diffrow{display:grid;grid-template-columns:1fr 1fr;font-size:11px;line-height:1.6}
+.diffrow>div{padding:9px 11px}
+.diffrow>div:first-child{border-right:1px solid var(--line);color:var(--muted);background:#FFFDF7}
+.diffrow b{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-bottom:3px;letter-spacing:.04em}
+.section{margin-top:14px}
+.section h3{font-size:12px;margin:0 0 8px;color:var(--muted);font-weight:500}
+.actions{display:flex;gap:6px;margin-top:16px}
+.actions .btn{flex:1;justify-content:center}
+.costline{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.costline a{white-space:nowrap}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:8px;font-size:11px;color:var(--muted);padding:5px 0;border-bottom:1px dashed var(--line)}
+.log li:last-child{border-bottom:0}
+.log time{font-family:var(--mono);color:var(--muted);white-space:nowrap}
+</style>
+</head>
+<body data-screen="trials">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">P</div><div><strong>Prompt Desk</strong><small>个人提示词工作台</small></div></div>
+    <nav class="nav">
+      <div class="navlabel">采集与创作</div>
+      <a href="home.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM4 7l8 6 8-6"/></svg><span>监控收件箱</span><b class="count">18</b></a>
+      <a href="accounts.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>账号监控</span></a>
+      <a href="library.html"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>提示词库</span></a>
+      <a href="canvas.html"><svg viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 15h6v4H4z"/><path d="M14 17h6"/></svg><span>画布</span></a>
+      <a class="active" href="trials.html"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><span>试验记录</span></a>
+      <a href="health.html"><svg viewBox="0 0 24 24"><path d="M4 13h4l2-5 3 9 2-4h5"/></svg><span>数据体检</span></a>
+      <div class="navlabel">连接</div>
+      <a href="sources.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><span>外接源</span></a>
+      <div class="navlabel">系统</div>
+      <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>设置</span></a>
+    </nav>
+    <div class="sidefoot">
+      <div class="source"><i class="dot"></i><b>X 监控</b><span>12 账号</span></div>
+      <div class="source"><i class="dot"></i><b>Promptsref</b><span>本地</span></div>
+      <div class="source"><i class="dot warn"></i><b>WebToMind</b><span>需登录</span></div>
+      <div class="source"><i class="dot idle"></i><b>YOOAI</b><span>待适配</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>试验记录</h1>
+      <div class="spacer"></div>
+      <button class="btn" id="filterBtn"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>筛选：全部</button>
+      <button class="btn primary" id="newTrial"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>从提示词库新建</button>
+    </header>
+
+    <div class="content">
+      <section class="left">
+        <div class="head">
+          <div class="eyebrow">EXPERIMENTS</div>
+          <h2>每一条改动，都留下来</h2>
+          <p>只替换一个变量，结果与原始提示词对照查看。</p>
+          <div class="stats">
+            <div class="stat"><b>6</b><span>今日试验</span></div>
+            <div class="stat"><b>1</b><span>进行中</span></div>
+            <div class="stat"><b>4</b><span>已完成</span></div>
+            <div class="stat"><b>1</b><span>失败</span></div>
+          </div>
+        </div>
+        <div class="listwrap" id="list"></div>
+      </section>
+
+      <aside class="right" id="detail"></aside>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+:root{
+  /* 暖白描边：米白纸面、深藏蓝粗描边、橙色只做动作与选中 */
+  --bg:#FBF6EC;
+  --surface:#FFFDF7;
+  --side:#FBF6EC;
+  --text:#1B2A4A;
+  --muted:#5F6478;
+  --line:#1B2A4A;
+  --ink:#1B2A4A;
+  --primary:#FF5A2D;
+  --primary-ink:#1B2A4A;
+  --primary-soft:#FFE3D8;
+  --teal:#3F6B5C;
+  --teal-soft:#E7F0EA;
+  --warn:#8A5E25;
+  --warn-soft:#FBEFD9;
+  --danger:#B23A4A;
+  --danger-soft:#FBE7E9;
+
+  /* 圆角：胶囊控件 + 大圆角卡片 */
+  --radius-sm:10px;
+  --radius:14px;
+  --radius-lg:18px;
+
+  /* 阴影：不用柔光，改用实心偏移（描边风） */
+  --shadow:none;
+  --shadow-lg:0 18px 40px rgba(27,42,74,.18);
+  --pop:2px 2px 0 var(--ink);
+  --pop-lg:4px 4px 0 var(--ink);
+
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+  --sans:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}

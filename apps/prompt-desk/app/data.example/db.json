@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "builtAt": "2026-01-01T00:00:00.000Z",
+  "items": [
+    {
+      "id": "sample0000000001",
+      "title": "示例：手机前置自拍，便利店冷光",
+      "prompt": "手机前置自拍，便利店冷光，玻璃门反光，成年女性，白色卫衣，轻微俯角，脸部占画面 2/3，真实颗粒感",
+      "negative": "畸形手指, 多余手臂, 文字, 水印",
+      "author": "sample_creator",
+      "authorName": "示例账号",
+      "sourceType": "x",
+      "sourceName": "X",
+      "sourceUrl": "",
+      "use": "抓拍写实",
+      "tags": ["自拍", "便利店", "冷光"],
+      "slots": [
+        { "name": "角色", "value": "成年女性" },
+        { "name": "场景", "value": "便利店" },
+        { "name": "光线", "value": "冷光" },
+        { "name": "画幅", "value": "9:16" }
+      ],
+      "images": [],
+      "hasFull": true,
+      "fav": true,
+      "capturedAt": "2026-01-01T00:00:00.000Z",
+      "origin": "sample"
+    },
+    {
+      "id": "sample0000000002",
+      "title": "示例：影棚画报，缎面吊带裙",
+      "prompt": "影棚画报，灰色无缝背景，成年女性，缎面吊带裙，柔光箱侧逆光，85mm，浅景深，妆面干净",
+      "negative": "过曝, 塑料皮肤, 文字",
+      "author": "sample_creator",
+      "authorName": "示例账号",
+      "sourceType": "promptsfree",
+      "sourceName": "Promptsref",
+      "sourceUrl": "",
+      "use": "影棚画报",
+      "tags": ["影棚", "画报", "缎面"],
+      "slots": [
+        { "name": "角色", "value": "成年女性" },
+        { "name": "场景", "value": "影棚" },
+        { "name": "光线", "value": "柔光箱侧逆光" },
+        { "name": "画幅", "value": "4:5" }
+      ],
+      "images": [],
+      "hasFull": true,
+      "fav": false,
+      "capturedAt": "2026-01-01T00:00:00.000Z",
+      "origin": "sample"
+    },
+    {
+      "id": "sample0000000003",
+      "title": "示例：二次元转译，校服少女与雨",
+      "prompt": "二次元插画，成年女性，日式校服，雨天街角，透明伞，霓虹倒影，赛璐璐上色，构图偏右",
+      "negative": "崩坏手, 多余手指, 水印",
+      "author": "sample_creator",
+      "authorName": "示例账号",
+      "sourceType": "promptsfree",
+      "sourceName": "Promptsref",
+      "sourceUrl": "",
+      "use": "二次元 COS",
+      "tags": ["二次元", "雨", "霓虹"],
+      "slots": [
+        { "name": "角色", "value": "成年女性" },
+        { "name": "场景", "value": "雨天街角" },
+        { "name": "光线", "value": "霓虹" },
+        { "name": "画幅", "value": "9:16" }
+      ],
+      "images": [],
+      "hasFull": true,
+      "fav": false,
+      "capturedAt": "2026-01-01T00:00:00.000Z",
+      "origin": "sample"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "sample-account-1",
+      "name": "示例账号",
+      "handle": "sample_creator",
+      "platform": "x",
+      "use": "抓拍写实",
+      "interval": "30 分钟",
+      "mode": "正文 + Alt",
+      "enabled": true,
+      "lastCheck": "2026-01-01T00:00:00.000Z",
+      "lastStatus": "ok",
+      "hits": 3
+    }
+  ],
+  "sources": [
+    { "id": "x", "name": "X 账号", "kind": "monitor", "enabled": true, "note": "按账号轮询" },
+    { "id": "promptsfree", "name": "Promptsref", "kind": "site", "enabled": true, "note": "站点抓取" },
+    { "id": "yooai", "name": "YOOAI", "kind": "site", "enabled": false, "note": "需要登录" }
+  ],
+  "trials": [],
+  "logs": [],
+  "trash": [],
+  "settings": {}
+}

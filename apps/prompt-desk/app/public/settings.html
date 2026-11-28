@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设置 · Prompt Desk</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+.setpage{flex:1;min-height:0;overflow:auto;padding:20px 24px 28px}
+.setpage h2{font-size:20px;margin:6px 0 4px;line-height:1.4}
+.setpage .lead{font-size:12px;color:var(--muted);margin:0 0 18px;line-height:1.7}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+
+.panelhd b{margin-left:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #E9DDC9}
+.row:last-child{border-bottom:0}
+.row .txt b{display:block;font-size:12px;font-weight:600}
+.row .txt small{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+.row .ctl{flex-shrink:0;display:flex;align-items:center;gap:8px}
+.row input[type=number]{width:92px;padding:7px 9px;border:2px solid var(--line);border-radius:var(--radius-sm);font:600 12px var(--mono);background:var(--surface);color:var(--text)}
+.row select{padding:7px 9px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);font-size:12px;color:var(--text)}
+.row .unit{font-size:11px;color:var(--muted)}
+
+.actions{display:flex;gap:8px;padding:14px 0 2px}
+.actions .btn{min-height:34px}
+
+.rules{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--pop-lg)}
+.rules h3{font-size:12px;margin:0 0 10px}
+.rules dl{margin:0}
+.rules dt{font-size:11px;color:var(--muted);margin-top:9px}
+.rules dt:first-child{margin-top:0}
+.rules dd{margin:2px 0 0;font-size:11px;line-height:1.65;color:var(--text)}
+.rules .note{margin-top:12px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#FFF4EA;font-size:11px;line-height:1.65;color:var(--muted)}
+.status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-top:10px}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.status.on .dot{background:var(--teal)}
+.status.run .dot{background:var(--primary)}
+@media(max-width:1180px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-screen="settings">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">P</div><div><strong>Prompt Desk</strong><small>个人提示词工作台</small></div></div>
+    <nav class="nav">
+      <div class="navlabel">采集与创作</div>
+      <a href="home.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM4 7l8 6 8-6"/></svg><span>监控收件箱</span><b class="count" id="navInbox">0</b></a>
+      <a href="accounts.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>账号监控</span></a>
+      <a href="library.html"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>提示词库</span></a>
+      <a href="canvas.html"><svg viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 15h6v4H4z"/><path d="M14 17h6"/></svg><span>画布</span></a>
+      <a href="trials.html"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><span>试验记录</span></a>
+      <a href="health.html"><svg viewBox="0 0 24 24"><path d="M4 13h4l2-5 3 9 2-4h5"/></svg><span>数据体检</span><b class="count" id="navIssues">4</b></a>
+      <div class="navlabel">连接</div>
+      <a href="sources.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><span>外接源</span></a>
+      <div class="navlabel">系统</div>
+      <a class="active" href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>设置</span></a>
+    </nav>
+    <div class="sidefoot">
+      <div class="source"><i class="dot"></i><b>X 监控</b><span>12 账号</span></div>
+      <div class="source"><i class="dot"></i><b>Promptsref</b><span>本地</span></div>
+      <div class="source"><i class="dot warn"></i><b>WebToMind</b><span>需登录</span></div>
+      <div class="source"><i class="dot idle"></i><b>YOOAI</b><span>待适配</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>设置</h1>
+      <div class="spacer"></div>
+      <a class="btn" href="home.html"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>回到收件箱</a>
+      <button class="btn primary" id="saveBtn"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>保存设置</button>
+    </header>
+
+    <div class="setpage">
+      <div class="eyebrow">SETTINGS</div>
+      <h2>每隔多久自动跑一次采集</h2>
+      <p class="lead">采集只抓公开时间线，不点登录墙、不补正文。开启后服务会按间隔在后台运行 <code>collect.mjs</code>，跑完写进「最近同步」。</p>
+
+      <div class="layout">
+        <section class="panel">
+          <div class="panelhd">自动采集<b class="tag" id="stTag">未启用</b></div>
+          <div class="panelbd" style="padding:2px 16px 6px">
+            <div class="row">
+              <div class="txt"><b>启用自动采集</b><small>关掉后仍可以在账号页手动点「采集一轮」</small></div>
+              <div class="ctl"><button class="switch" id="swEnabled" aria-label="启用自动采集"></button></div>
+            </div>
+            <div class="row">
+              <div class="txt"><b>间隔</b><small>建议 60 分钟。X 侧限流时调大到 120 或 240</small></div>
+              <div class="ctl">
+                <input type="number" id="fInterval" min="5" max="1440" step="5">
+                <span class="unit">分钟</span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="txt"><b>每次抓几个账号</b><small>按「监控中的账号」顺序轮询</small></div>
+              <div class="ctl">
+                <input type="number" id="fAccounts" min="1" max="12" step="1">
+                <span class="unit">个</span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="txt"><b>每个账号取几条</b><small>取最近 N 条公开帖，再按提示词规则筛选</small></div>
+              <div class="ctl">
+                <input type="number" id="fPer" min="5" max="50" step="5">
+                <span class="unit">条</span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="txt"><b>上次运行</b><small id="lastMsg">还没有跑过</small></div>
+              <div class="ctl"><span class="mono" id="lastAt">—</span></div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="runNow"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>立即采集一次</button>
+            </div>
+            <div class="status" id="stStatus"><i class="dot"></i><span id="stText">未启用</span></div>
+          </div>
+        </section>
+
+        <aside class="rules">
+          <h3>采集规则</h3>
+          <dl>
+            <dt>来源</dt>
+            <dd>只读公开时间线（fxtwitter 接口），不登录、不模拟点击。</dd>
+            <dt>筛选</dt>
+            <dd>带提示词标记、且含画幅 / 镜头 / 光线描述的帖子才入库。</dd>
+            <dt>去重</dt>
+            <dd>同一账号同一条 status id 只留第一次抓到的。</dd>
+            <dt>节流</dt>
+            <dd>账号之间间隔 ≥ 5 秒；失败自动重试 2 次。</dd>
+            <dt>不补内容</dt>
+            <dd>正文缺失就标「仅目录」，不会用模型猜写。</dd>
+          </dl>
+          <div class="note">自动采集依赖这个服务一直开着。关掉服务就停，重开时按设置的间隔重新计时。</div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

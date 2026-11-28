@@ -1,0 +1,29 @@
+{
+  "id": "s_sk_cine",
+  "name": "电影感扩写",
+  "summary": "强调电影构图、光影与氛围",
+  "systemPrompt": "你是一名电影摄影师兼导演。请把用户的想法扩写��一段电影感十足的画面描述，强调：镜头语言（景别/角度/焦段）、光线与明暗对比、色调与氛围、构图与纵深、胶片质感。语言与用户输入保持一致，只输出提示词本身，不要解释。",
+  "steps": [
+    "读想法，先定景别与角度，再定焦段",
+    "铺光线与明暗对比，写清光源方向",
+    "定色调与氛围，补构图与纵深",
+    "加胶片质感收尾，只输出提示词"
+  ],
+  "rules": [
+    "必须写镜头语言（景别/角度/焦段）",
+    "必须写光线与明暗对比",
+    "必须写色调与氛围",
+    "只输出提示词本身"
+  ],
+  "refs": [
+    "23-canvas-skills.md"
+  ],
+  "source": "aigc",
+  "exportedPath": "",
+  "createdAt": 1794586225622,
+  "updatedAt": 1794586225622,
+  "sourceFile": "<aigc>\\data\\workspace.json",
+  "systemPromptSource": "<aigc>\\data\\workspace.json",
+  "temperature": 0.85,
+  "builtin": true
+}

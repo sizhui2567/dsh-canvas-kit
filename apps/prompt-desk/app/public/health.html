@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-capsule" content="black">
+<title>数据体检 · Prompt Desk</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+.health{flex:1;min-height:0;overflow:auto;padding:20px 24px 24px}
+.hea h2{font-size:20px;margin:6px 0 4px;line-height:1.4}
+.hea h2 b{font-family:var(--mono);font-weight:600;color:var(--text)}
+.hea .lead{font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.7}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:13px 15px;box-shadow:var(--shadow)}
+.stat b{display:block;font:700 24px/1.1 var(--mono);letter-spacing:-.02em}
+.stat span{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.stat.danger b{color:var(--danger)}
+.stat.warn b{color:var(--warn)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.issues{display:flex;flex-direction:column;gap:10px}
+.issue{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:13px 15px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:start;box-shadow:var(--shadow)}
+.issue .num{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:600 11px var(--mono);color:var(--text);background:var(--primary-soft)}
+.issue.danger .num{color:var(--danger);background:var(--danger-soft)}
+.issue.warn .num{color:var(--warn);background:var(--warn-soft)}
+.issue h3{font-size:13px;margin:0 0 4px}
+.issue h3 span{font-family:var(--mono);color:var(--text);margin-left:4px}
+.issue p{font-size:11px;color:var(--muted);line-height:1.65;margin:0}
+.issue p b{color:var(--text);font-weight:500}
+.acts{display:flex;gap:6px;flex-shrink:0}
+.acts .btn{min-height:30px;font-size:11px;padding:0 10px}
+.acts .btn.primary{min-width:96px;justify-content:center}
+
+.rules{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px 15px;box-shadow:var(--shadow)}
+.rules h3{font-size:12px;margin:0 0 10px}
+.rules dl{margin:0}
+.rules dt{font-size:11px;color:var(--muted);margin-top:9px}
+.rules dt:first-child{margin-top:0}
+.rules dd{margin:2px 0 0;font-size:11px;line-height:1.6;color:var(--text)}
+.rules .note{margin-top:12px;padding:9px 10px;border-radius:8px;background:#FFFDF7;border:1px solid var(--line);font-size:11px;line-height:1.65;color:var(--muted)}
+.foot{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:11px;color:var(--muted)}
+.foot .dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+@media(max-width:1180px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body data-screen="health">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">P</div><div><strong>Prompt Desk</strong><small>个人提示词工作台</small></div></div>
+    <nav class="nav">
+      <div class="navlabel">采集与创作</div>
+      <a href="home.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM4 7l8 6 8-6"/></svg><span>监控收件箱</span><b class="count" id="navInbox">0</b></a>
+      <a href="accounts.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>账号监控</span></a>
+      <a href="library.html"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>提示词库</span></a>
+      <a href="canvas.html"><svg viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 15h6v4H4z"/><path d="M14 17h6"/></svg><span>画布</span></a>
+      <a href="trials.html"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><span>试验记录</span></a>
+      <a class="active" href="health.html"><svg viewBox="0 0 24 24"><path d="M4 13h4l2-5 3 9 2-4h5"/></svg><span>数据体检</span><b class="count" id="navIssues">4</b></a>
+      <div class="navlabel">连接</div>
+      <a href="sources.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><span>外接源</span></a>
+      <div class="navlabel">系统</div>
+      <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>设置</span></a>
+    </nav>
+    <div class="sidefoot">
+      <div class="source"><i class="dot"></i><b>X 监控</b><span>12 账号</span></div>
+      <div class="source"><i class="dot"></i><b>Promptsref</b><span>本地</span></div>
+      <div class="source"><i class="dot warn"></i><b>WebToMind</b><span>需登录</span></div>
+      <div class="source"><i class="dot idle"></i><b>YOOAI</b><span>待适配</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>数据体检</h1>
+      <div class="spacer"></div>
+      <a class="btn" href="library.html"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>回到提示词库</a>
+      <button class="btn primary" id="recheck"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>重新检查</button>
+    </header>
+
+    <div class="health">
+      <div class="hea">
+        <div class="eyebrow">DATA HEALTH</div>
+        <h2>库里 <b id="hTotal">1,357</b> 条，有 <b id="hKinds">4</b> 类问题</h2>
+        <p class="lead">体检只看本地数据，不改原件。删掉的条目进回收站保留 30 天，「标记」会给条目加一个标签，随时能改回来。</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat warn"><b id="sDup">11</b><span>重复条目（组）</span></div>
+        <div class="stat"><b id="sShort">195</b><span>正文过短</span></div>
+        <div class="stat"><b id="sNoImg">1,318</b><span>没有配图</span></div>
+        <div class="stat danger"><b id="sNoSrc">9</b><span>来源已失效</span></div>
+      </div>
+
+      <div class="layout">
+        <div class="issues">
+          <article class="issue warn">
+            <div class="num">1</div>
+            <div>
+              <h3>重复条目<span id="iDup">11 组</span></h3>
+              <p id="dDup">同一条提示词在 X 和 Promptsref 各入了一次，正文前 80 字一致。合并时保留最早入库的一条，其余进回收站。</p>
+            </div>
+            <div class="acts">
+              <a class="btn" href="library.html" id="seeDup">逐组查看</a>
+              <button class="btn primary" data-apply="merge-dups" id="btnDup">合并 11 组</button>
+            </div>
+          </article>
+
+          <article class="issue">
+            <div class="num">2</div>
+            <div>
+              <h3>正文过短<span id="iShort">195 条</span></h3>
+              <p>正文不到 200 字，多数是「只有图片 + Alt 文本」或回复区补的片段。这批能试，但试不出细节，建议标成「仅目录」。</p>
+            </div>
+            <div class="acts">
+              <a class="btn" href="library.html">只看这批</a>
+              <button class="btn" data-apply="mark-catalog" id="btnShort">标记为仅目录</button>
+            </div>
+          </article>
+
+          <article class="issue">
+            <div class="num">3</div>
+            <div>
+              <h3>没有配图<span id="iNoImg">1,318 条</span></h3>
+              <p>只有实时抓的 39 条带图；<b>Promptsref 详情页本来就不含图</b>，X 侧的缺口能回补，Promptsref 补不了，只能空着。</p>
+            </div>
+            <div class="acts">
+              <a class="btn" href="library.html">只看这批</a>
+              <button class="btn" data-apply="ignore-noimg" id="btnNoImg">忽略此项</button>
+            </div>
+          </article>
+
+          <article class="issue danger">
+            <div class="num">4</div>
+            <div>
+              <h3>来源已失效<span id="iNoSrc">9 条</span></h3>
+              <p>连续两次回源拿不到正文：原帖删除或需要登录。正文已经存下来了，只是原文链接打不开。</p>
+            </div>
+            <div class="acts">
+              <a class="btn" href="library.html">逐条查看</a>
+              <button class="btn" data-apply="mark-dead" id="btnNoSrc">标记失效</button>
+            </div>
+          </article>
+        </div>
+
+        <aside class="rules">
+          <h3>检查口径</h3>
+          <dl>
+            <dt>重复</dt><dd>跨源按「正文指纹前 80 字 + 标题」合并，同源按 status id 去重。</dd>
+            <dt>正文过短</dt><dd>少于 200 字符（中文按字计），且不是「仅目录」标记的条目。</dd>
+            <dt>没有配图</dt><dd>images 为空。X 条目可回补，外接源条目只保留缓存。</dd>
+            <dt>来源失效</dt><dd>连续 2 次回源 404 或命中登录墙。只标记，不删正文。</dd>
+            <dt>检查频率</dt><dd>手动。打开这一屏不会自动跑，不后台常驻。</dd>
+          </dl>
+          <div class="note" id="hTrash">回收站现有 0 条，30 天后自动清理。</div>
+        </aside>
+      </div>
+
+      <div class="foot"><i class="dot"></i>上次检查 <span id="hWhen">刚刚</span> · 用时 <span id="hMs">— 秒</span> · 共检查 <span id="hScan">1,357</span> 条</div>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

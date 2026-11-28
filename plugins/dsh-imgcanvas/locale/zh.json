@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "title": "生图画布",
+    "description": "无限画布上摆提示词、角色卡、生成节点：即梦网页端 0 积分通道与 yunfei 中转双通道出图，并把项目资料沉淀成角色卡与技能。"
+  },
+  "title": "生图画布",
+  "desc": "画布 · 角色卡 · 技能 · 双通道出图",
+  "tab": {
+    "canvas": "画布",
+    "cards": "角色卡",
+    "skills": "技能",
+    "assets": "素材"
+  },
+  "action": {
+    "newProject": "新建画布",
+    "generate": "生成",
+    "expand": "展开提示词",
+    "export": "导出 SKILL.md",
+    "distill": "沉淀扫描",
+    "fit": "适配视图",
+    "reset": "复位"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "prompt-desk",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "本地提示词工作台：X 账号监控 + 外接源 + 一键试验队列",
+  "scripts": {
+    "start": "node server.js",
+    "import": "node import.mjs",
+    "collect": "node collect.mjs --accounts 4 --per 15"
+  }
+}
