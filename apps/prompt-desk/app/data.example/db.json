@@ -13,17 +13,33 @@
       "sourceName": "X",
       "sourceUrl": "",
       "use": "抓拍写实",
-      "tags": ["自拍", "便利店", "冷光"],
+      "tags": [
+        "自拍",
+        "便利店",
+        "冷光"
+      ],
       "slots": [
-        { "name": "角色", "value": "成年女性" },
-        { "name": "场景", "value": "便利店" },
-        { "name": "光线", "value": "冷光" },
-        { "name": "画幅", "value": "9:16" }
+        {
+          "name": "角色",
+          "value": "成年女性"
+        },
+        {
+          "name": "场景",
+          "value": "便利店"
+        },
+        {
+          "name": "光线",
+          "value": "冷光"
+        },
+        {
+          "name": "画幅",
+          "value": "9:16"
+        }
       ],
       "images": [],
       "hasFull": true,
       "fav": true,
-      "capturedAt": "2026-01-01T00:00:00.000Z",
+      "capturedAt": "2026-11-20",
       "origin": "sample"
     },
     {
@@ -37,17 +53,33 @@
       "sourceName": "Promptsref",
       "sourceUrl": "",
       "use": "影棚画报",
-      "tags": ["影棚", "画报", "缎面"],
+      "tags": [
+        "影棚",
+        "画报",
+        "缎面"
+      ],
       "slots": [
-        { "name": "角色", "value": "成年女性" },
-        { "name": "场景", "value": "影棚" },
-        { "name": "光线", "value": "柔光箱侧逆光" },
-        { "name": "画幅", "value": "4:5" }
+        {
+          "name": "角色",
+          "value": "成年女性"
+        },
+        {
+          "name": "场景",
+          "value": "影棚"
+        },
+        {
+          "name": "光线",
+          "value": "柔光箱侧逆光"
+        },
+        {
+          "name": "画幅",
+          "value": "4:5"
+        }
       ],
       "images": [],
       "hasFull": true,
       "fav": false,
-      "capturedAt": "2026-01-01T00:00:00.000Z",
+      "capturedAt": "2026-11-22",
       "origin": "sample"
     },
     {
@@ -61,17 +93,33 @@
       "sourceName": "Promptsref",
       "sourceUrl": "",
       "use": "二次元 COS",
-      "tags": ["二次元", "雨", "霓虹"],
+      "tags": [
+        "二次元",
+        "雨",
+        "霓虹"
+      ],
       "slots": [
-        { "name": "角色", "value": "成年女性" },
-        { "name": "场景", "value": "雨天街角" },
-        { "name": "光线", "value": "霓虹" },
-        { "name": "画幅", "value": "9:16" }
+        {
+          "name": "角色",
+          "value": "成年女性"
+        },
+        {
+          "name": "场景",
+          "value": "雨天街角"
+        },
+        {
+          "name": "光线",
+          "value": "霓虹"
+        },
+        {
+          "name": "画幅",
+          "value": "9:16"
+        }
       ],
       "images": [],
       "hasFull": true,
       "fav": false,
-      "capturedAt": "2026-01-01T00:00:00.000Z",
+      "capturedAt": "2026-11-25",
       "origin": "sample"
     }
   ],
@@ -82,18 +130,68 @@
       "handle": "sample_creator",
       "platform": "x",
       "use": "抓拍写实",
-      "interval": "30 分钟",
-      "mode": "正文 + Alt",
-      "enabled": true,
-      "lastCheck": "2026-01-01T00:00:00.000Z",
+      "freq": "每 60 分钟",
+      "scope": "正文 + Alt",
+      "today": 2,
+      "on": true,
+      "issue": "",
+      "lastCheck": "2026-11-25",
       "lastStatus": "ok",
       "hits": 3
+    },
+    {
+      "id": "sample-account-2",
+      "name": "示例账号二",
+      "handle": "sample_creator_2",
+      "platform": "x",
+      "use": "影棚画报",
+      "freq": "每 120 分钟",
+      "scope": "正文",
+      "today": 1,
+      "on": true,
+      "issue": "",
+      "lastCheck": "2026-11-25",
+      "lastStatus": "ok",
+      "hits": 1
+    },
+    {
+      "id": "sample-account-3",
+      "name": "示例账号三",
+      "handle": "sample_creator_3",
+      "platform": "x",
+      "use": "二次元 COS",
+      "freq": "手动",
+      "scope": "正文 + Alt",
+      "today": 0,
+      "on": false,
+      "issue": "需登录",
+      "lastCheck": "2026-11-23",
+      "lastStatus": "issue",
+      "hits": 0
     }
   ],
   "sources": [
-    { "id": "x", "name": "X 账号", "kind": "monitor", "enabled": true, "note": "按账号轮询" },
-    { "id": "promptsfree", "name": "Promptsref", "kind": "site", "enabled": true, "note": "站点抓取" },
-    { "id": "yooai", "name": "YOOAI", "kind": "site", "enabled": false, "note": "需要登录" }
+    {
+      "id": "x",
+      "name": "X 账号",
+      "kind": "monitor",
+      "enabled": true,
+      "note": "按账号轮询"
+    },
+    {
+      "id": "promptsfree",
+      "name": "Promptsref",
+      "kind": "site",
+      "enabled": true,
+      "note": "站点抓取"
+    },
+    {
+      "id": "yooai",
+      "name": "YOOAI",
+      "kind": "site",
+      "enabled": false,
+      "note": "需要登录"
+    }
   ],
   "trials": [],
   "logs": [],

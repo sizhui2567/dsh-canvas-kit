@@ -266,6 +266,13 @@
     };
   }
 
+  // "2026-11-25T00:00:00.000Z" / "2026-11-25" -> "2026-11-25"；「今天」「昨天」原样返回
+  function dayStr(v) {
+    const t = String(v || '').trim();
+    if (!t) return '—';
+    return /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : t;
+  }
+
   async function initAccounts() {
     const host = $('#accts');
     if (!host) return;
@@ -274,13 +281,13 @@
     const row = (a) => {
       const el = document.createElement('div');
       el.className = 'acct';
-      const badge = a.issue ? `<span class="tag warn">${esc(a.issue)}</span>` : `<span class="tag ${a.today ? 'ok' : ''}">${a.today} 条</span>`;
+      const badge = a.issue ? `<span class="tag warn">${esc(a.issue)}</span>` : `<span class="tag ${a.today ? 'ok' : ''}">${a.today || 0} 条</span>`;
       el.innerHTML = `<div><button class="switch ${a.on ? 'on' : ''}" aria-label="开关 ${esc(a.name)}"></button></div>
         <div class="who"><b>${esc(a.name)}</b><span>${esc(a.handle)}</span></div>
         <div><span class="tag">${esc(a.use)}</span></div>
         <div class="mini"><b>${esc(a.freq)}</b></div>
         <div class="mini"><b>${esc(a.scope)}</b></div>
-        <div class="mini"><b>${esc(a.lastCheck)}</b></div>
+        <div class="mini"><b>${esc(dayStr(a.lastCheck))}</b></div>
         <div style="text-align:right">${badge}</div>`;
       const sw = el.querySelector('.switch');
       sw.onclick = async () => {
@@ -311,6 +318,15 @@
       if (nums[1]) nums[1].textContent = on;
       if (nums[2]) nums[2].textContent = today;
       if (nums[3]) nums[3].textContent = issue;
+      const off = data.accounts.length - on;
+      const setCount = (id, n, label) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label + ' ' + n;
+      };
+      setCount('acctCAll', data.accounts.length, '全部');
+      setCount('acctCOn', on, '运行中');
+      setCount('acctCOff', off, '已暂停');
+      setCount('acctCIssue', issue, '需处理');
     };
 
     try {
@@ -866,6 +882,7 @@
       set('ovToday', `今日新增 ${fmt(st.today)} 条`);
       set('ovAccNote', `来自 ${fmt(st.accounts)} 个账号`);
       set('ovCnt', `（${fmt(st.total)}）`);
+      set('ovPageNote', `共 ${fmt(st.total)} 条 · 这里显示最近 ${fmt(items.length)} 条`);
       set('ovSideCount', `${fmt(st.total)} 条`);
       set('ovNavLib', fmt(st.total));
       set('ovNavIssues', fmt(h.dupGroups));
