@@ -1,0 +1,10 @@
+* text=auto
+
+# 跨平台脚本的行尾：Linux/macOS 直接跑的都是 LF，Windows 批处理用 CRLF
+*.sh    text eol=lf
+*.mjs   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.svg   text eol=lf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
