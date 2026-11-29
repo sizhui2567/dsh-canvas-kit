@@ -9,6 +9,13 @@
 
 ![画布：无限画布 + 底部生成条](docs/screens/canvas-plugin.png)
 
+```bash
+git clone https://github.com/sizhui2567/dsh-canvas-kit && cd dsh-canvas-kit
+node start.mjs        # Windows 双击 start.bat；macOS / Linux 用 ./start.sh
+```
+
+跑起来只有一条命令，只需要 Node 18+（没有任何 npm 依赖）。画布插件那半边要先装进 DSH，见[快速开始](#快速开始)。
+
 ---
 
 ## 目录
@@ -52,6 +59,7 @@
 ## 仓库结构
 
 ```
+start.mjs                    一键启动器（双击 start.bat / ./start.sh 也行）
 apps/prompt-desk/            提示词工作台
   app/
     server.js                本地服务 + REST API（Node 原生 http）
@@ -77,7 +85,29 @@ docs/screens/                README 里的截图
 
 ## 快速开始
 
-### 1. 工作台（30 秒）
+### 1. 工作台（一条命令）
+
+```powershell
+node start.mjs                     # → http://127.0.0.1:8787，会自动开浏览器
+```
+
+Windows 直接双击 `start.bat`，macOS / Linux 跑 `./start.sh`，效果一样。启动器干这四件事：
+
+1. 检查 Node（要 18+）；
+2. 没有 `data/` 就从 `data.example` 复制一份（首次跑也能直接看到界面）；
+3. 起 `apps/prompt-desk/app/server.js`，等 `/api/health` 通了再开浏览器；端口被占就直接复用已经在跑的那个；
+4. 探一下画布服务（默认 `127.0.0.1:50104`）通不通，没通会说明画布页会是「连不上」的状态、其他页面都不受影响。
+
+```powershell
+node start.mjs --port 9000        # 换端口
+node start.mjs --no-open          # 不自动开浏览器
+node start.mjs --demo             # 换成示例数据看效果（原 data/ 会挪成 data.bak-<时间>）
+node start.mjs --canvas http://127.0.0.1:50104   # 顺手把画布地址写进 config.json
+```
+
+Ctrl+C 一起退出。
+
+不想用启动器也可以手动来：
 
 ```powershell
 cd apps/prompt-desk/app
@@ -85,7 +115,7 @@ cp -r data.example data      # 3 条示例数据 + 空配置
 node server.js               # → http://127.0.0.1:8787
 ```
 
-Windows 也可以直接双击 `start.bat`（起服务并开浏览器）。`data/` 是你的本机数据，已在 `.gitignore` 里。
+`data/` 是你的本机数据，已在 `.gitignore` 里。
 
 ### 2. 画布插件
 
