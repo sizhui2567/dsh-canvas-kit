@@ -16,14 +16,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import https from 'node:https';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const appDir = path.join(here, 'apps', 'prompt-desk', 'app');
-const exampleDir = path.join(appDir, 'data.example');
-const dataDir = path.join(appDir, 'data');
-const configFile = path.join(dataDir, 'config.json');
 
 // ---------- 参数 ----------
 const argv = process.argv.slice(2);
@@ -32,6 +28,13 @@ const value = (name, fallback) => {
   const i = argv.indexOf('--' + name);
   return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : fallback;
 };
+
+// --app 可以指到另一份 checkout（比如你自己的 prompt-workbench/app，带真实 data/）
+const appArg = value('app', '');
+const appDir = appArg ? path.resolve(appArg) : path.join(here, 'apps', 'prompt-desk', 'app');
+const exampleDir = path.join(appDir, 'data.example');
+const dataDir = path.join(appDir, 'data');
+const configFile = path.join(dataDir, 'config.json');
 
 const port = Number(value('port', process.env.PORT || 8787));
 const open = !flag('no-open');
@@ -79,6 +82,37 @@ function get(url, timeout = 1500) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** 本机正在监听的端口 */
+function listeningPorts() {
+  try {
+    const args = process.platform === 'win32' ? ['-ano', '-p', 'TCP'] : ['-an', '-p', 'tcp'];
+    const out = execFileSync('netstat', args, { encoding: 'utf8', timeout: 5000, windowsHide: true, maxBuffer: 8 << 20 });
+    const ports = new Set();
+    for (const line of out.split(/\r?\n/)) {
+      if (!/LISTEN/i.test(line)) continue;
+      const m = line.match(/:(\d{2,5})\s/) || line.match(/\.(\d{2,5})\s/);
+      if (!m) continue;
+      const p = Number(m[1]);
+      if (p > 1024 && p < 65536) ports.add(p);
+    }
+    return [...ports];
+  } catch {
+    return [];
+  }
+}
+
+/** 挨个探 /imgcanvas/api/health；画布服务由 DSH 提供，端口每次启动都可能变 */
+async function detectCanvas(ownPort) {
+  const ports = listeningPorts().filter((p) => p !== ownPort).slice(0, 80);
+  const hits = await Promise.all(
+    ports.map(async (p) => {
+      const r = await get(`http://127.0.0.1:${p}/imgcanvas/api/health`, 700);
+      return r.ok && /"ok"\s*:\s*true/.test(r.body || '') ? p : 0;
+    }),
+  );
+  return hits.find(Boolean) || 0;
+}
 
 async function waitFor(url, ms = 20000) {
   const until = Date.now() + ms;
@@ -208,15 +242,33 @@ say(`  ${C.bold}打开这个${C.off}   ${C.green}${base}/${C.off}`);
 say(`  ${C.dim}                    首页概览 / 收件箱 / 账号 / 提示词库 / 试验 / 体检 / 外接源 / 设置${C.off}`);
 say(`  ${C.dim}                    画布页：${base}/canvas.html${C.off}`);
 
-const canvasHealth = await get(`${canvasBase}/imgcanvas/api/health`, 1500);
+let canvasUrl = canvasBase;
+let canvasHealth = await get(`${canvasUrl}/imgcanvas/api/health`, 1500);
+
+// 配的地址连不上就自己在本机找一遍（DSH 的 web 端口每次启动会变）
+if (!canvasHealth.ok && !flag('no-detect')) {
+  const foundPort = await detectCanvas(port);
+  if (foundPort) {
+    canvasUrl = `http://127.0.0.1:${foundPort}`;
+    canvasHealth = await get(`${canvasUrl}/imgcanvas/api/health`, 1500);
+    if (canvasHealth.ok) {
+      const cfgNow = readJson(configFile, {});
+      cfgNow.canvas = { ...(cfgNow.canvas || {}), baseUrl: canvasUrl };
+      fs.writeFileSync(configFile, JSON.stringify(cfgNow, null, 2) + '\n');
+      ok(`自动找到画布服务 ${C.dim}${canvasUrl}${C.off}`);
+      say(`  ${C.dim}已写进 config.json —— DSH 端口每次启动会变，这样画布页不用手改${C.off}`);
+    }
+  }
+}
+
 say();
 if (canvasHealth.ok) {
-  ok(`画布服务在线 ${C.dim}${canvasBase}${C.off}`);
+  ok(`画布服务在线 ${C.dim}${canvasUrl}${C.off}`);
 } else {
-  warn(`画布服务没连上 ${C.dim}${canvasBase}${C.off}`);
+  warn(`画布服务没连上 ${C.dim}${canvasUrl}${C.off}`);
   say(`    ${C.dim}画布页会显示一张「连不上」的卡，其他页面都能正常用。${C.off}`);
-  say(`    ${C.dim}画布由 DeepSeek Harness 的 dsh-imgcanvas 插件提供：先启动 DSH（默认 50104），${C.off}`);
-  say(`    ${C.dim}再把插件装进 profile（见 README「插件怎么装」），或换地址：node start.mjs --canvas <地址>${C.off}`);
+  say(`    ${C.dim}画布由 DeepSeek Harness 的 dsh-imgcanvas 插件提供：先启动 DSH、装好插件，${C.off}`);
+  say(`    ${C.dim}再跑一次本程序（会自动找端口），或指定：node start.mjs --canvas <地址>${C.off}`);
 }
 
 say();

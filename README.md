@@ -96,13 +96,14 @@ Windows 直接双击 `start.bat`，macOS / Linux 跑 `./start.sh`，效果一样
 1. 检查 Node（要 18+）；
 2. 没有 `data/` 就从 `data.example` 复制一份（首次跑也能直接看到界面）；
 3. 起 `apps/prompt-desk/app/server.js`，等 `/api/health` 通了再开浏览器；端口被占就直接复用已经在跑的那个；
-4. 探一下画布服务（默认 `127.0.0.1:50104`）通不通，没通会说明画布页会是「连不上」的状态、其他页面都不受影响。
+4. 探一下画布服务：先试配置里的地址，不通就在本机监听的端口里找一个真在跑 `/imgcanvas/api/health` 的（DSH 的 web 端口每次启动都会变），找到就写回 `config.json`；实在找不到才提示「画布页会是连不上的状态，其他页面不受影响」。
 
 ```powershell
 node start.mjs --port 9000        # 换端口
 node start.mjs --no-open          # 不自动开浏览器
 node start.mjs --demo             # 换成示例数据看效果（原 data/ 会挪成 data.bak-<时间>）
-node start.mjs --canvas http://127.0.0.1:50104   # 顺手把画布地址写进 config.json
+node start.mjs --canvas http://127.0.0.1:50104   # 指定画布地址（不填就自动找）
+node start.mjs --app "D:\path\to\prompt-workbench\app"   # 跑另一份 checkout（带自己的真实数据）
 ```
 
 Ctrl+C 一起退出。
@@ -136,10 +137,12 @@ node server.js               # → http://127.0.0.1:8787
 
 ### 3. 把两者接起来
 
-工作台的「画布」页默认连 `http://127.0.0.1:50104`（`dsh web` 起的那个地址）。如果你的 DSH 换了端口，在页面里改一次即可，地址存在 `app/data/config.json`：
+工作台的「画布」页连的是 DSH 的 web 地址。**用启动器的话不用管这件事**：它探不到配置里的地址时，会在本机扫一遍正在监听的端口、找到 `/imgcanvas/api/health` 就把地址写回 `app/data/config.json`（DSH 的 web 端口每次启动会变，`dsh web` 默认 50104，桌面端可能换成别的）。
+
+手动改也行，地址存在 `app/data/config.json`：
 
 ```json
-{ "canvas": { "legacyCanvasId": "kmujkl2q227on" } }
+{ "canvas": { "baseUrl": "http://127.0.0.1:50104", "legacyCanvasId": "kmujkl2q227on" } }
 ```
 
 也可以用环境变量兜底：`DSH_WEB_BASE=http://127.0.0.1:50104 node server.js`。
