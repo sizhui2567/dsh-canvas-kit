@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -40,6 +40,31 @@
 .rulelist li{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px;line-height:1.5}
 .rulelist li:last-child{border-bottom:0}
 .rulelist i{width:16px;height:16px;border-radius:50%;background:var(--primary-soft);color:var(--text);font:11px var(--mono);display:grid;place-items:center;flex-shrink:0;margin-top:2px;font-style:normal}
+.catalog{margin-bottom:20px}
+.catalog .head{align-items:center;flex-wrap:wrap}
+.catalog-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.catalog-search{width:min(100%,250px)}
+.catalog-tools .btn{min-height:36px}
+.catalog-grid{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
+.catalog-grid h3,.catalog-grid .desc{overflow-wrap:anywhere}
+#catalogSourceDialog{width:min(480px,calc(100% - 24px))}
+.catalog-grid .desc{min-height:0;margin-bottom:6px}
+.catalog-grid .cardfoot{flex-wrap:wrap}
+.catalog-grid .cardfoot .btn{white-space:nowrap;min-height:36px;font-size:12px}
+.catalog-dialog{box-sizing:border-box;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.catalog-dialog::backdrop{background:rgba(27,42,74,.6)}
+.catalog-dialog-content{padding:16px}
+.catalog-dialog h2{margin:0;font-size:18px}
+.catalog-actions{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.catalog-actions .btn{min-height:36px}
+.catalog-status{font-size:12px;color:var(--muted);margin:8px 0;min-height:1.5em}
+.catalog-options{display:grid;gap:8px;margin:10px 0}
+.catalog-entry{display:grid;grid-template-columns:auto 1fr;gap:8px;border:1px solid var(--line);border-radius:var(--radius);padding:8px}
+.catalog-entry img{width:52px;height:52px;object-fit:cover;float:right;border-radius:4px;margin-left:8px}
+.catalog-entry summary{cursor:pointer;overflow-wrap:anywhere}
+.catalog-entry pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12em;overflow:auto;font:12px/1.6 var(--mono)}
+.catalog-entry a{font-size:12px}
+@media(max-width:900px){.content{padding:16px}.cards:not(.catalog-grid){grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}.bottom{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-screen="sources">
@@ -78,8 +103,8 @@
       <div class="head">
         <div>
           <div class="eyebrow">SOURCE ADAPTERS</div>
-          <h2>三个站，三种接入方式</h2>
-          <p>三个站只作为书签留在这里。点卡片里的地址自己打开，不做后台常驻、不自动同步；想补数据就手动跑一次脚本。</p>
+          <h2>已有来源</h2>
+          <p>查看已配置的采集来源和本地入库情况。</p>
         </div>
         <div class="hint">最近一次采集<br><b class="mono" id="lastSyncAll">—</b></div>
       </div>
@@ -125,6 +150,20 @@
         </section>
       </div>
 
+      <section class="catalog" aria-labelledby="catalogTitle">
+        <div class="head">
+          <div>
+            <h2 id="catalogTitle">GPT Image 提示词网站</h2>
+            <p><span id="catalogCount">15 个来源</span> · 展开并勾选公开案例，或从原站复制提示词后粘贴入库。<a href="https://x.com/sandmrk/status/2128013648841052557" target="_blank" rel="noreferrer">X 原帖 ↗</a></p>
+          </div>
+          <div class="catalog-tools">
+            <input class="catalog-search" id="catalogSearch" type="search" aria-label="搜索外接源" placeholder="搜索站名或主题">
+            <button class="btn primary" id="catalogAddSource" type="button">添加源</button>
+          </div>
+        </div>
+        <div class="cards catalog-grid" id="catalogCards"></div>
+      </section>
+
       <div class="bottom">
         <section class="panel">
           <div class="panelhd"><h2>最近同步</h2><span class="tag">设计示例数据</span></div>
@@ -152,22 +191,53 @@
   </main>
 </div>
 
-<div class="overlay" id="srcModal">
-  <div class="modal">
-    <h2>接入新源</h2>
-    <p class="lead">支持公开页面、需要登录态的页面，或手动导入保存的 HTML / 文本。接入后先做结构预览，不直接批量抓。</p>
-    <div class="field"><label>源名称</label><input placeholder="例如：某个提示词站"></div>
-    <div class="field"><label>地址</label><input placeholder="https://example.com/prompts"></div>
-    <div class="grid2">
-      <div class="field"><label>接入方式</label><select><option>公开抓取</option><option>登录态读取</option><option>手动导入</option></select></div>
-      <div class="field"><label>同步频率</label><select><option>手动</option><option>每天</option><option>每周</option></select></div>
-    </div>
-    <div class="field"><label>备注</label><textarea rows="2" placeholder="正文在哪个位置、是否需要分页……"></textarea></div>
-    <div class="notice">先保存 1 条样例并确认字段，再加入同步队列。</div>
-    <div class="modalfoot"><button class="btn" data-close>取消</button><button class="btn primary" data-close>保存并预览</button></div>
+<dialog class="catalog-dialog" id="catalogSourceDialog" aria-labelledby="catalogSourceTitle">
+  <div class="catalog-dialog-content">
+    <h2 id="catalogSourceTitle">添加外接源</h2>
+    <p class="catalog-status">网站会保存在当前浏览器里，可从卡片打开原站或粘贴提示词入库。</p>
+    <form id="catalogSourceForm">
+      <div class="field"><label for="catalogSourceName">网站名称</label><input id="catalogSourceName" maxlength="80" required autofocus></div>
+      <div class="field"><label for="catalogSourceUrl">网站地址</label><input id="catalogSourceUrl" type="url" maxlength="2048" required placeholder="https://example.com/prompts"></div>
+      <div class="field"><label for="catalogSourceDesc">备注（选填）</label><textarea id="catalogSourceDesc" rows="2" maxlength="240"></textarea></div>
+      <p class="catalog-status" id="catalogSourceStatus" role="status" hidden></p>
+      <div class="modalfoot">
+        <button class="btn" type="button" id="catalogSourceCancel">取消</button>
+        <button class="btn primary" type="submit">保存来源</button>
+      </div>
+    </form>
   </div>
-</div>
+</dialog>
+
+<dialog class="catalog-dialog" id="catalogDialog" aria-labelledby="catalogDialogTitle">
+  <div class="catalog-dialog-content">
+    <div class="catalog-actions">
+      <h2 id="catalogDialogTitle"></h2>
+      <button class="btn sm" type="button" id="catalogClose" autofocus>关闭</button>
+    </div>
+    <p class="catalog-status" id="catalogStatus" role="status"></p>
+    <form id="catalogManual" hidden>
+      <div class="field"><label for="catalogItemTitle">标题</label><input id="catalogItemTitle" maxlength="160" required></div>
+      <div class="field"><label for="catalogItemUrl">案例链接（选填）</label><input id="catalogItemUrl" type="url" maxlength="2048" placeholder="留空时使用网站入口"></div>
+      <div class="field"><label for="catalogItemPrompt">提示词原文</label><textarea id="catalogItemPrompt" rows="8" required></textarea></div>
+      <button class="btn primary" type="submit">保存到提示词库</button>
+    </form>
+    <section id="catalogPreview" hidden>
+      <div class="field"><label for="catalogPromptSearch">搜索案例</label><input id="catalogPromptSearch" type="search" placeholder="标题或提示词"></div>
+      <div class="catalog-options" id="catalogOptions"></div>
+      <div class="catalog-actions">
+        <div>
+          <button class="btn sm" type="button" id="catalogPrev">上一页</button>
+          <button class="btn sm" type="button" id="catalogNext">下一页</button>
+          <span class="hint" id="catalogPage"></span>
+        </div>
+        <button class="btn primary" type="button" id="catalogImport" disabled>导入勾选</button>
+      </div>
+    </section>
+    <p><a class="hint" href="library.html">打开提示词库 →</a></p>
+  </div>
+</dialog>
 
 <script src="app.js"></script>
+<script src="sources-catalog.js"></script>
 </body>
 </html>

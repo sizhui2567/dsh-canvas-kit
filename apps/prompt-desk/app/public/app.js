@@ -59,19 +59,49 @@
     document.body.appendChild(m);
     m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('on'); });
     m.querySelector('#rdClose').onclick = () => m.classList.remove('on');
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.classList.remove('on'); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('#inboxImageDialog')?.open) m.classList.remove('on');
+    });
     readerEl = m;
     return m;
   }
 
-  function openReader(it) {
+  function inboxImages(it) {
+    return (it.images || []).flatMap((image) => {
+      if (!image?.url) return [];
+      try {
+        const url = new URL(image.url, location.href);
+        if (url.protocol === 'http:' || url.protocol === 'https:') return [{ ...image, url: url.href }];
+      } catch {}
+      return [];
+    });
+  }
+
+  function inboxThumb(image) {
+    return `<span class="inbox-thumb-fallback" aria-hidden="true">未加载</span><img loading="lazy" decoding="async" src="${esc(image.url)}" alt="">`;
+  }
+
+  function renderInboxImageButtons(container, images, openImage, limit = images.length) {
+    container.innerHTML = images.slice(0, limit).map((image, index) => {
+      const label = `放大查看第 ${index + 1} 张图${image.alt ? `：${image.alt}` : ''}`;
+      return `<button type="button" class="inbox-media-thumb" aria-label="${esc(label)}">${inboxThumb(image)}</button>`;
+    }).join('');
+    $$('.inbox-media-thumb', container).forEach((button, index) => {
+      button.onclick = () => openImage(images, index);
+    });
+  }
+
+  function openReader(it, openImage) {
     const m = ensureReader();
     m.querySelector('#rdTitle').textContent = it.title;
     m.querySelector('#rdText').textContent = it.prompt || '';
-    const imgs = it.images || [];
-    m.querySelector('#rdGrid').innerHTML = imgs
-      .map((im) => `<a href="${esc(im.url)}" target="_blank" rel="noreferrer"><img loading="lazy" src="${esc(im.url)}" alt="${esc(im.alt || '')}"></a>`)
-      .join('');
+    const grid = $('#rdGrid', m);
+    const imgs = openImage ? inboxImages(it) : (it.images || []);
+    if (openImage) {
+      renderInboxImageButtons(grid, imgs, openImage);
+    } else {
+      grid.innerHTML = imgs.map((im) => `<a href="${esc(im.url)}" target="_blank" rel="noreferrer"><img loading="lazy" src="${esc(im.url)}" alt="${esc(im.alt || '')}"></a>`).join('');
+    }
     m.querySelector('#rdMeta').textContent = [it.authorName || it.author, it.sourceName, it.capturedAt, imgs.length ? imgs.length + ' 张图' : '无配图']
       .filter(Boolean).join(' · ');
     const link = m.querySelector('#rdLink');
@@ -91,17 +121,23 @@
     return el;
   }
 
-  function renderExtras(boxId, id, it) {
+  function renderExtras(boxId, id, it, openImage) {
     const ex = extrasFor(boxId, id);
     if (!ex) return;
-    const imgs = it.images || [];
-    ex.innerHTML =
-      (imgs.length
-        ? `<div class="media-strip">${imgs.slice(0, 4).map((im) => `<a href="${esc(im.url)}" target="_blank" rel="noreferrer"><img loading="lazy" src="${esc(im.url)}" alt="${esc(im.alt || '')}"></a>`).join('')}</div>`
-        : '') +
-      `<button class="linkbtn" id="${id}-read">查看全文${imgs.length ? ` 与 ${imgs.length} 张图` : ''}</button>`;
-    const btn = ex.querySelector('#' + id + '-read');
-    if (btn) btn.onclick = () => openReader(it);
+    const imgs = openImage ? inboxImages(it) : (it.images || []);
+    ex.innerHTML = `<button type="button" class="linkbtn" id="${id}-read">查看全文${imgs.length ? ` 与 ${imgs.length} 张图` : ''}</button>`;
+    if (imgs.length) {
+      const strip = document.createElement('div');
+      strip.className = 'media-strip';
+      if (openImage) {
+        strip.classList.add('inbox-media-strip');
+        renderInboxImageButtons(strip, imgs, openImage, 4);
+      } else {
+        strip.innerHTML = imgs.slice(0, 4).map((im) => `<a href="${esc(im.url)}" target="_blank" rel="noreferrer"><img loading="lazy" src="${esc(im.url)}" alt="${esc(im.alt || '')}"></a>`).join('');
+      }
+      ex.prepend(strip);
+    }
+    $('#' + id + '-read', ex).onclick = () => openReader(it, openImage);
   }
 
   const notify = (msg) => {
@@ -138,6 +174,86 @@
     let items = [];
     let cur = null;
     let filter = 'all';
+    let selectedRow = null;
+
+    const workspace = $('.workspace');
+    const detail = $('#inboxDetail');
+    const detailToggle = $('#detailToggle');
+    const detailClose = $('#detailClose');
+    const singlePane = window.matchMedia('(max-width:820px)');
+    const imageDialog = $('#inboxImageDialog');
+    const imageStage = $('#inboxImageStage');
+    const imageNav = $('#inboxImageNav');
+    const imagePrev = $('#inboxImagePrev');
+    const imageNext = $('#inboxImageNext');
+    const imageCount = $('#inboxImageCount');
+    const imageOriginal = $('#inboxImageOriginal');
+    let gallery = [];
+    let imageIndex = 0;
+
+    function setDetailOpen(open) {
+      detail.hidden = !open;
+      workspace.classList.toggle('detail-collapsed', !open);
+      detailToggle.setAttribute('aria-expanded', String(open));
+      detailToggle.textContent = open ? '收起详情' : '展开详情';
+    }
+
+    detailToggle.onclick = () => setDetailOpen(detail.hidden);
+    detailClose.onclick = () => {
+      setDetailOpen(false);
+      detailToggle.focus();
+    };
+
+    function showGalleryImage(index) {
+      const image = gallery[index];
+      if (!image) return;
+      imageIndex = index;
+      imageCount.textContent = `${index + 1} / ${gallery.length}`;
+      imagePrev.setAttribute('aria-disabled', String(index === 0));
+      imageNext.setAttribute('aria-disabled', String(index === gallery.length - 1));
+      imageOriginal.href = image.url;
+
+      const status = document.createElement('span');
+      status.setAttribute('role', 'status');
+      status.textContent = '正在加载图片…';
+      const img = document.createElement('img');
+      img.alt = image.alt || `第 ${index + 1} 张配图`;
+      img.hidden = true;
+      img.onload = () => { status.remove(); img.hidden = false; };
+      img.onerror = () => { status.textContent = '图片暂时无法加载，可以尝试在新标签页打开原图。'; };
+      imageStage.replaceChildren(status, img);
+      img.src = image.url;
+    }
+
+    function openImage(images, index) {
+      gallery = images;
+      imageNav.hidden = images.length < 2;
+      imageDialog.classList.toggle('has-gallery', images.length > 1);
+      showGalleryImage(index);
+      imageDialog.showModal();
+    }
+
+    imagePrev.onclick = () => showGalleryImage(imageIndex - 1);
+    imageNext.onclick = () => showGalleryImage(imageIndex + 1);
+    imageDialog.addEventListener('keydown', (event) => {
+      if (gallery.length < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      showGalleryImage(imageIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    imageDialog.addEventListener('click', (event) => {
+      if (event.target === imageDialog) imageDialog.close();
+    });
+    imageDialog.addEventListener('close', () => {
+      if (imageDialog.open) return;
+      gallery = [];
+      imageStage.replaceChildren();
+    });
+    document.addEventListener('error', (event) => {
+      if (!event.target.matches?.('.item-thumbnail img, .inbox-media-thumb img')) return;
+      event.target.parentElement.classList.add('image-failed');
+      event.target.remove();
+    }, true);
 
     const modal = $('#trialModal');
     const slotSel = $('#slotSelect');
@@ -151,9 +267,9 @@
       st.textContent = (cur.hasFull ? '正文完整' : '仅目录') + ' · 未试验';
       const full = cur.prompt || '';
       $('#dPrompt').textContent = full.length > 105 ? full.slice(0, 105).trimEnd() + '…' : full;
-      renderExtras('dPrompt', 'dExtras', cur);
+      renderExtras('dPrompt', 'dExtras', cur, openImage);
       const pb = $('#dPrompt');
-      if (pb) { pb.style.cursor = 'pointer'; pb.title = '点击查看全文与配图'; pb.onclick = () => openReader(cur); }
+      if (pb) { pb.style.cursor = 'pointer'; pb.title = '点击查看全文与配图'; pb.onclick = () => openReader(cur, openImage); }
       $('#dSlots').innerHTML = (cur.slots || []).slice(0, 3).map((s) => `<div class="fieldbox"><small>${esc(s.name)}</small><b>${esc(s.value)}</b></div>`).join('') || '<div class="fieldbox"><small>槽位</small><b>未识别</b></div>';
       $('#dOrigin').innerHTML = esc(cur.origin || cur.sourceName) + (cur.sourceUrl ? ` · <a href="${esc(cur.sourceUrl)}" target="_blank" rel="noreferrer">原帖</a>` : '');
       if (slotSel) slotSel.innerHTML = (cur.slots || []).map((s) => `<option>${esc(s.name)} · ${esc(s.value)}</option>`).join('') || '<option>无槽位</option>';
@@ -172,21 +288,38 @@
         return true;
       });
       list.innerHTML = '';
+      selectedRow = null;
       if (!view.length) {
         list.innerHTML = '<div class="empty">这一组暂时没有内容。去「账号监控」添加账号，或到「外接源」同步一次。</div>';
         return;
       }
       view.forEach((it) => {
-        const el = document.createElement('article');
-        el.className = 'item' + (cur && it.id === cur.id ? ' selected' : '');
-        el.innerHTML = `<div class="avatar ${avatarCls(it)}">${initial(it.author)}</div>
-          <div><h3>${esc(shortTitle(it.title, 40))}</h3><p>${esc(short(it.prompt))}</p>
-          <div class="meta"><span>${esc(it.author)}</span>
+        const images = inboxImages(it);
+        const selected = it.id === cur?.id;
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'item' + (selected ? ' selected' : '');
+        el.setAttribute('aria-pressed', String(selected));
+        if (selected) selectedRow = el;
+        el.innerHTML = `<span class="avatar ${avatarCls(it)}" aria-hidden="true">${esc(initial(it.author))}</span>
+          <span><strong class="item-title">${esc(shortTitle(it.title, 40))}</strong><span class="item-summary">${esc(short(it.prompt))}</span>
+          <span class="meta"><span>${esc(it.author)}</span>
           <span class="${it.hasFull ? 'ok-txt' : 'warn-txt'}">${it.hasFull ? '已提取' : '仅目录'}</span>
           <span class="tag">${esc(it.use)}</span>
-          ${(it.images || []).length ? `<span class="tag">${it.images.length} 图</span>` : ''}</div></div>
-          <span class="time">${esc(day(it.capturedAt))}</span>`;
-        el.onclick = () => { cur = it; draw(); paint(); };
+          ${images.length ? `<span class="tag">${images.length} 图</span>` : ''}</span></span>
+          <span class="item-side"><span class="time">${esc(day(it.capturedAt))}</span>
+          ${images.length ? `<span class="item-thumbnail">${inboxThumb(images[0])}</span>` : ''}</span>`;
+        el.onclick = () => {
+          selectedRow?.classList.remove('selected');
+          selectedRow?.setAttribute('aria-pressed', 'false');
+          selectedRow = el;
+          el.classList.add('selected');
+          el.setAttribute('aria-pressed', 'true');
+          cur = it;
+          paint();
+          setDetailOpen(true);
+          if (singlePane.matches) detailClose.focus();
+        };
         list.appendChild(el);
       });
     };
@@ -200,7 +333,9 @@
       const n = $('.feedtitle .new');
       if (n) n.textContent = `${data.total} 条已入库 · 最近 ${items.length} 条`;
       draw(); paint();
-      if (new URLSearchParams(location.search).has('read') && cur) openReader(cur);
+      detailToggle.disabled = !cur;
+      setDetailOpen(Boolean(cur && !singlePane.matches));
+      if (new URLSearchParams(location.search).has('read') && cur) openReader(cur, openImage);
     } catch {
       list.innerHTML = '<div class="empty">没有连上本地服务。先运行 <b class="mono">node server.js</b>，再打开 http://127.0.0.1:8787</div>';
     }
